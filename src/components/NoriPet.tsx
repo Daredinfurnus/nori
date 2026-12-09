@@ -27,7 +27,7 @@ interface NoriPetProps {
   signal: PetSignal | null;
 }
 
-type PetMood = 'idle' | 'walk' | 'happy' | 'thinking' | 'focus' | 'sleep';
+type PetMood = 'idle' | 'walk' | 'happy' | 'thinking' | 'focus' | 'sleep' | 'picked';
 
 const PET_QUIPS = [
   'boing~',
@@ -39,6 +39,9 @@ const PET_QUIPS = [
   'hydrate check 💧',
 ];
 
+const PICKED_QUIPS = ['wheee~', 'picked up!', 'softly pls~', 'where to? ✨'];
+const LANDED_QUIPS = ['cozy spot! ✨', 'nice view~', 'settled in!', 'plop~'];
+
 const SIGNAL_MESSAGES: Record<PetReactionKind, { mood: PetMood; bubble: string }> = {
   chat_reply: { mood: 'happy', bubble: 'ooh, got it!' },
   step_win: { mood: 'happy', bubble: 'crushed it! ✨' },
@@ -49,6 +52,10 @@ const SIGNAL_MESSAGES: Record<PetReactionKind, { mood: PetMood; bubble: string }
   note: { mood: 'happy', bubble: 'saved safely!' },
   cheers: { mood: 'happy', bubble: 'sending cheers 💛' },
 };
+
+function clampPercent(val: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, val));
+}
 
 export function NoriPet({
   isDarkScene,
@@ -62,10 +69,13 @@ export function NoriPet({
   const [sleeping, setSleeping] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [blinking, setBlinking] = useState(false);
-  const [posX, setPosX] = useState(14);
+  const [isDragging, setIsDragging] = useState(false);
+
+  // 2D viewport percentage coordinates (x: 6..94, y: 12..90)
+  const [pos, setPos] = useState<{ x: number; y: number }>({ x: 12, y: 86 });
   const [facing, setFacing] = useState<'right' | 'left'>('right');
   const [mood, setMood] = useState<PetMood>('idle');
-  const [bubble, setBubble] = useState<string | null>('hi! tap me');
+  const [bubble, setBubble] = useState<string | null>('hi! drag or tap me');
   const [jumpKey, setJumpKey] = useState(0);
   const [heartKey, setHeartKey] = useState(0);
 
@@ -73,8 +83,18 @@ export function NoriPet({
   const moodTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const walkStopTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastInteractionRef = useRef(Date.now());
-  const posXRef = useRef(posX);
-  posXRef.current = posX;
+  const pauseWanderUntilRef = useRef(0);
+  const posRef = useRef(pos);
+  posRef.current = pos;
+
+  const dragStateRef = useRef<{
+    pointerId: number;
+    startClientX: number;
+    startClientY: number;
+    startPosX: number;
+    startPosY: number;
+    moved: boolean;
+  } | null>(null);
 
   const showBubble = useCallback((text: string, durationMs = 2600) => {
     setBubble(text);
@@ -111,23 +131,23 @@ export function NoriPet({
 
   // Initial welcome bubble auto-hide
   useEffect(() => {
-    const t = setTimeout(() => setBubble(null), 3200);
+    const t = setTimeout(() => setBubble(null), 3600);
     return () => clearTimeout(t);
   }, []);
 
   // Occasional cute eye blink
   useEffect(() => {
     const interval = setInterval(() => {
-      if (sleeping) return;
+      if (sleeping || isDragging) return;
       setBlinking(true);
       setTimeout(() => setBlinking(false), 160);
     }, 4200);
     return () => clearInterval(interval);
-  }, [sleeping]);
+  }, [sleeping, isDragging]);
 
   // React to AI chat loading state
   useEffect(() => {
-    if (minimized) return;
+    if (minimized || isDragging) return;
     if (isChatLoading) {
       setSleeping(false);
       setMood('thinking');
@@ -135,34 +155,34 @@ export function NoriPet({
     } else if (mood === 'thinking') {
       setMood(isSprintRunning ? 'focus' : 'idle');
     }
-  }, [isChatLoading, isSprintRunning, minimized, mood, showBubble]);
+  }, [isChatLoading, isDragging, isSprintRunning, minimized, mood, showBubble]);
 
-  // React to workspace signals (chat reply, step crush, caffeine sip, sprint start/done, etc.)
+  // React to workspace signals
   useEffect(() => {
-    if (!signal || minimized) return;
+    if (!signal || minimized || isDragging) return;
     const cfg = SIGNAL_MESSAGES[signal.kind];
     triggerHappyJump(signal.text || cfg.bubble, cfg.mood);
-  }, [signal, minimized, triggerHappyJump]);
+  }, [signal, minimized, isDragging, triggerHappyJump]);
 
   // Sync focus mood when sprint runs or stops
   useEffect(() => {
-    if (sleeping || isChatLoading) return;
+    if (sleeping || isChatLoading || isDragging) return;
     setMood((prev) => {
-      if (prev === 'happy' || prev === 'walk') return prev;
+      if (prev === 'happy' || prev === 'walk' || prev === 'picked') return prev;
       return isSprintRunning ? 'focus' : 'idle';
     });
-  }, [isSprintRunning, sleeping, isChatLoading]);
+  }, [isSprintRunning, sleeping, isChatLoading, isDragging]);
 
-  // React when user switches back to this browser tab or interacts after a pause
+  // React when user switches back to this browser tab or types in inputs
   useEffect(() => {
     const onVisibility = () => {
-      if (document.visibilityState === 'visible' && !minimized && !sleeping) {
+      if (document.visibilityState === 'visible' && !minimized && !sleeping && !isDragging) {
         triggerHappyJump('welcome back! 👋', 'happy', 1400);
       }
     };
 
     const onWindowKey = (e: KeyboardEvent) => {
-      if (minimized || sleeping || isChatLoading) return;
+      if (minimized || sleeping || isChatLoading || isDragging) return;
       const now = Date.now();
       const target = e.target as HTMLElement | null;
       const isTypingInChat =
@@ -184,27 +204,37 @@ export function NoriPet({
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('keydown', onWindowKey);
     };
-  }, [minimized, sleeping, isChatLoading, isSprintRunning, showBubble, triggerHappyJump]);
+  }, [minimized, sleeping, isChatLoading, isDragging, isSprintRunning, showBubble, triggerHappyJump]);
 
-  // Slow, calm mochi bouncing across the bottom of the window tab
+  // Slow, calm 2D mochi bouncing anywhere across the screen
   useEffect(() => {
-    if (minimized || sleeping || hovered || isChatLoading) return;
+    if (minimized || sleeping || hovered || isChatLoading || isDragging) return;
 
     const wanderInterval = setInterval(() => {
-      // Hop less often while user is actively focusing so it stays serene
+      if (Date.now() < pauseWanderUntilRef.current) return;
       if (isSprintRunning && Math.random() > 0.35) return;
 
-      const current = posXRef.current;
-      const stepDistance = 5 + Math.random() * 7;
-      let next = current + (Math.random() > 0.5 ? 1 : -1) * stepDistance;
-      if (next < 8) next = current + stepDistance;
-      if (next > 86) next = current - stepDistance;
-      next = Math.min(86, Math.max(8, Math.round(next)));
-      if (Math.abs(next - current) < 3) return;
+      const current = posRef.current;
+      const stepX = 5 + Math.random() * 8;
+      const stepY = 4 + Math.random() * 8;
+      const dirX = Math.random() > 0.5 ? 1 : -1;
+      const dirY = Math.random() > 0.5 ? 1 : -1;
 
-      setFacing(next >= current ? 'right' : 'left');
+      let nextX = current.x + dirX * stepX;
+      if (nextX < 8) nextX = current.x + stepX;
+      if (nextX > 90) nextX = current.x - stepX;
+      nextX = clampPercent(Math.round(nextX), 8, 90);
+
+      let nextY = current.y + dirY * stepY;
+      if (nextY < 14) nextY = current.y + stepY;
+      if (nextY > 88) nextY = current.y - stepY;
+      nextY = clampPercent(Math.round(nextY), 14, 88);
+
+      if (Math.abs(nextX - current.x) < 2 && Math.abs(nextY - current.y) < 2) return;
+
+      setFacing(nextX >= current.x ? 'right' : 'left');
       setMood('walk');
-      setPosX(next);
+      setPos({ x: nextX, y: nextY });
 
       if (walkStopTimerRef.current) clearTimeout(walkStopTimerRef.current);
       walkStopTimerRef.current = setTimeout(() => {
@@ -213,14 +243,80 @@ export function NoriPet({
     }, 11500);
 
     return () => clearInterval(wanderInterval);
-  }, [minimized, sleeping, hovered, isChatLoading, isSprintRunning]);
+  }, [minimized, sleeping, hovered, isChatLoading, isDragging, isSprintRunning]);
 
-  const handlePetClick = () => {
+  const handlePetTap = useCallback(() => {
     if (dopamineCuesEnabled) {
       playDopamineSound('tactile_pop', Math.min(0.28, soundVolume || 0.2));
     }
     const quip = PET_QUIPS[Math.floor(Math.random() * PET_QUIPS.length)] ?? 'boing~';
     triggerHappyJump(quip, 'happy', 1500);
+  }, [dopamineCuesEnabled, soundVolume, triggerHappyJump]);
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    if (walkStopTimerRef.current) clearTimeout(walkStopTimerRef.current);
+
+    dragStateRef.current = {
+      pointerId: e.pointerId,
+      startClientX: e.clientX,
+      startClientY: e.clientY,
+      startPosX: posRef.current.x,
+      startPosY: posRef.current.y,
+      moved: false,
+    };
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const drag = dragStateRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+
+    const dxPx = e.clientX - drag.startClientX;
+    const dyPx = e.clientY - drag.startClientY;
+
+    if (!drag.moved && Math.hypot(dxPx, dyPx) > 6) {
+      drag.moved = true;
+      setSleeping(false);
+      setIsDragging(true);
+      setMood('picked');
+      const pickQuip = PICKED_QUIPS[Math.floor(Math.random() * PICKED_QUIPS.length)] ?? 'wheee~';
+      showBubble(pickQuip, 4000);
+    }
+
+    if (!drag.moved) return;
+
+    const vw = Math.max(window.innerWidth, 320);
+    const vh = Math.max(window.innerHeight, 320);
+    const nextX = clampPercent(drag.startPosX + (dxPx / vw) * 100, 5, 94);
+    const nextY = clampPercent(drag.startPosY + (dyPx / vh) * 100, 10, 91);
+
+    if (Math.abs(dxPx) > 4) {
+      setFacing(dxPx >= 0 ? 'right' : 'left');
+    }
+    setPos({ x: nextX, y: nextY });
+  };
+
+  const finishDrag = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const drag = dragStateRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    dragStateRef.current = null;
+
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+
+    if (drag.moved) {
+      setIsDragging(false);
+      pauseWanderUntilRef.current = Date.now() + 9000;
+      const landQuip = LANDED_QUIPS[Math.floor(Math.random() * LANDED_QUIPS.length)] ?? 'cozy spot! ✨';
+      triggerHappyJump(landQuip, 'happy', 1200);
+      if (dopamineCuesEnabled) {
+        playDopamineSound('tactile_pop', Math.min(0.22, soundVolume || 0.18));
+      }
+    } else {
+      handlePetTap();
+    }
   };
 
   if (minimized) {
@@ -246,24 +342,29 @@ export function NoriPet({
     );
   }
 
-  const effectiveMood: PetMood = sleeping ? 'sleep' : mood;
+  const effectiveMood: PetMood = isDragging ? 'picked' : sleeping ? 'sleep' : mood;
   const spriteAnimClass =
-    effectiveMood === 'walk'
-      ? 'nori-pet-walk'
-      : effectiveMood === 'happy'
-        ? 'nori-pet-jump'
-        : 'nori-pet-idle';
+    effectiveMood === 'picked'
+      ? 'nori-pet-picked'
+      : effectiveMood === 'walk'
+        ? 'nori-pet-walk'
+        : effectiveMood === 'happy'
+          ? 'nori-pet-jump'
+          : 'nori-pet-idle';
 
   return (
     <div
-      className="fixed bottom-2 inset-x-0 z-40 pointer-events-none select-none"
+      className="fixed inset-0 z-40 pointer-events-none select-none overflow-hidden"
       aria-live="polite"
     >
       <div
-        className="relative w-16 pointer-events-auto"
+        className="absolute w-16 -translate-x-1/2 -translate-y-1/2 pointer-events-auto"
         style={{
-          left: `${posX}%`,
-          transition: 'left 6500ms cubic-bezier(0.37, 0, 0.63, 1)',
+          left: `${pos.x}%`,
+          top: `${pos.y}%`,
+          transition: isDragging
+            ? 'none'
+            : 'left 6500ms cubic-bezier(0.37, 0, 0.63, 1), top 6500ms cubic-bezier(0.37, 0, 0.63, 1)',
         }}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
@@ -272,7 +373,7 @@ export function NoriPet({
         {bubble && (
           <div
             key={`${bubble}-${jumpKey}`}
-            className={`nori-animate-pop absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-semibold backdrop-blur-md border shadow-sm ${
+            className={`nori-animate-pop absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-semibold backdrop-blur-md border shadow-sm ${
               isDarkScene
                 ? 'bg-black/70 border-white/20 text-[#FAF8F5]'
                 : 'bg-white/95 border-[#7C9A82]/30 text-[#2A2E2B]'
@@ -282,7 +383,7 @@ export function NoriPet({
           </div>
         )}
 
-        {/* Floating Heart / Sparkle when petted or celebrating */}
+        {/* Floating Heart / Sparkle when petted or placed */}
         {heartKey > 0 && (
           <span
             key={heartKey}
@@ -294,10 +395,11 @@ export function NoriPet({
         )}
 
         {/* Tiny Hover Controls (Nap / Hide) */}
-        {hovered && (
+        {hovered && !isDragging && (
           <div className="nori-animate-pop absolute -top-7 right-0 flex items-center gap-1">
             <button
               type="button"
+              onPointerDown={(e) => e.stopPropagation()}
               onClick={() => {
                 setSleeping((prev) => {
                   const next = !prev;
@@ -317,6 +419,7 @@ export function NoriPet({
             </button>
             <button
               type="button"
+              onPointerDown={(e) => e.stopPropagation()}
               onClick={() => setMinimized(true)}
               aria-label="Hide Mochi pet"
               title="Minimize pet"
@@ -331,18 +434,26 @@ export function NoriPet({
           </div>
         )}
 
-        {/* Interactive Pet Button */}
+        {/* Pickable & Interactive Mochi Pet */}
         <button
           type="button"
-          onClick={handlePetClick}
-          aria-label="Mochi the Nori study pet — click to interact"
-          title="Mochi · tap to say hi!"
-          className="group relative w-16 h-16 flex items-end justify-center cursor-pointer focus:outline-none"
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={finishDrag}
+          onPointerCancel={finishDrag}
+          aria-label="Mochi the Nori study pet — click to pet or drag anywhere on screen"
+          title="Mochi · tap or drag anywhere!"
+          style={{ touchAction: 'none' }}
+          className={`group relative w-16 h-16 flex items-end justify-center focus:outline-none ${
+            isDragging ? 'cursor-grabbing' : 'cursor-grab'
+          }`}
         >
-          {/* Soft Ground Shadow */}
+          {/* Soft Ground Shadow (shrinks slightly when picked up) */}
           <span
             aria-hidden="true"
-            className="absolute bottom-1 w-10 h-2 rounded-full bg-black/25 blur-[2px] transition-transform group-hover:scale-110"
+            className={`absolute bottom-1 w-10 h-2 rounded-full bg-black/25 blur-[2px] transition-all ${
+              isDragging ? 'scale-75 opacity-60 translate-y-2' : 'group-hover:scale-110'
+            }`}
           />
 
           <div
@@ -357,7 +468,7 @@ export function NoriPet({
               className="w-15 h-14 drop-shadow-[0_4px_10px_rgba(0,0,0,0.22)]"
               aria-hidden="true"
             >
-              {/* Tied Study Headband Ribbon Tails (Fluttering Gently) */}
+              {/* Tied Study Headband Ribbon Tails */}
               <g className="nori-pet-leaf">
                 <path
                   d="M49 23 L61 15 L63 22 L51 26 Z"
@@ -384,16 +495,9 @@ export function NoriPet({
               />
 
               {/* Subtle Top Highlight */}
-              <ellipse
-                cx="26"
-                cy="20.5"
-                rx="7"
-                ry="2.3"
-                fill="#FFF5F8"
-                opacity="0.7"
-              />
+              <ellipse cx="26" cy="20.5" rx="7" ry="2.3" fill="#FFF5F8" opacity="0.7" />
 
-              {/* White Focus Headband (Hachimaki) */}
+              {/* White Focus Headband */}
               <path
                 d="M13 28.5 C21 20.5, 45 20.5, 53 28.5 L53.5 32.5 C44 26.8, 22 26.8, 12.5 32.5 Z"
                 fill="#FFFDFB"
@@ -437,6 +541,26 @@ export function NoriPet({
                     strokeLinecap="round"
                   />
                 </>
+              ) : effectiveMood === 'picked' ? (
+                <>
+                  {/* Cute (> <) squished eyes when picked up */}
+                  <path
+                    d="M21 35 L26 37.5 L21 40"
+                    fill="none"
+                    stroke="#3C2924"
+                    strokeWidth="2.1"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M45 35 L40 37.5 L45 40"
+                    fill="none"
+                    stroke="#3C2924"
+                    strokeWidth="2.1"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </>
               ) : effectiveMood === 'happy' ? (
                 <>
                   <path
@@ -456,11 +580,9 @@ export function NoriPet({
                 </>
               ) : (
                 <>
-                  {/* Left Big Glossy Eye */}
                   <ellipse cx="24" cy="37.5" rx="4.1" ry="4.7" fill="#3C2924" />
                   <circle cx="22.7" cy="35.6" r="1.6" fill="#FFFFFF" />
                   <circle cx="25.6" cy="39.4" r="0.9" fill="#FFFFFF" />
-                  {/* Right Big Glossy Eye */}
                   <ellipse cx="42" cy="37.5" rx="4.1" ry="4.7" fill="#3C2924" />
                   <circle cx="40.7" cy="35.6" r="1.6" fill="#FFFFFF" />
                   <circle cx="43.6" cy="39.4" r="0.9" fill="#FFFFFF" />
@@ -495,9 +617,9 @@ export function NoriPet({
                 </>
               )}
 
-              {/* Cute Tiny Triangle Mochi Mouth */}
-              {effectiveMood === 'thinking' ? (
-                <circle cx="33" cy="42.2" r="1.6" fill="#B87A9A" />
+              {/* Cute Tiny Mochi Mouth */}
+              {effectiveMood === 'thinking' || effectiveMood === 'picked' ? (
+                <circle cx="33" cy="42.2" r="1.7" fill="#B87A9A" />
               ) : effectiveMood === 'sleep' ? (
                 <path
                   d="M31 42.5 Q33 44 35 42.5"

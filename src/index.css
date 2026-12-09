@@ -228,6 +228,15 @@
   }
 }
 
+@keyframes nori-pet-picked {
+  0%, 100% {
+    transform: translateY(-6px) rotate(-6deg) scale(1.04, 0.98);
+  }
+  50% {
+    transform: translateY(-10px) rotate(6deg) scale(0.98, 1.05);
+  }
+}
+
 .nori-pet-idle {
   transform-origin: center bottom;
   animation: nori-pet-idle 3.4s ease-in-out infinite;
@@ -246,6 +255,11 @@
 .nori-pet-leaf {
   transform-origin: 45px 22px;
   animation: nori-pet-leaf 2.8s ease-in-out infinite;
+}
+
+.nori-pet-picked {
+  transform-origin: center top;
+  animation: nori-pet-picked 520ms ease-in-out infinite;
 }
 
 .nori-pet-heart {
@@ -315,6 +329,7 @@
   .nori-pet-jump,
   .nori-pet-leaf,
   .nori-pet-heart,
+  .nori-pet-picked,
   .nori-typing-dot,
   .nori-hover-wiggle:hover .nori-wiggle-target,
   .nori-hover-wiggle:hover svg {
