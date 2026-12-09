@@ -13,10 +13,12 @@ import {
   Clock,
   ChevronDown,
   ChevronUp,
+  Pencil,
 } from 'lucide-react';
 import { SoundBox } from './SoundBox.tsx';
 import type { ChimeKind } from '../lib/chimeAudio.ts';
 import { PLANNED_BREAK_PRESETS } from '../lib/detox.ts';
+import { clampNumber } from '../lib/validation.ts';
 import type {
   AmbientSoundType,
   EnergyLevel,
@@ -48,6 +50,7 @@ interface CozySprintRoomProps {
   onStartPause: () => void;
   onReset: () => void;
   onAddFiveMinutes: () => void;
+  onSetDurationMinutes: (minutes: number) => void;
   onChangeSound: (sound: AmbientSoundType) => void;
   onChangeVolume: (vol: number) => void;
   onToggleChime: () => void;
@@ -91,6 +94,7 @@ export function CozySprintRoom({
   onStartPause,
   onReset,
   onAddFiveMinutes,
+  onSetDurationMinutes,
   onChangeSound,
   onChangeVolume,
   onToggleChime,
@@ -105,9 +109,24 @@ export function CozySprintRoom({
   onSendCheers,
 }: CozySprintRoomProps) {
   const [showRoom, setShowRoom] = useState(false);
+  const [editingTime, setEditingTime] = useState(false);
+  const [draftMinutes, setDraftMinutes] = useState(String(sprintMinutes));
   const progress =
     totalSeconds > 0 ? Math.min(1, Math.max(0, (totalSeconds - secondsLeft) / totalSeconds)) : 0;
   const remainingMinutes = Math.max(1, Math.ceil(secondsLeft / 60));
+
+  const openTimeEditor = () => {
+    setDraftMinutes(String(Math.max(1, Math.ceil(secondsLeft / 60))));
+    setEditingTime(true);
+  };
+
+  const applyDraftMinutes = (minutesValue: number) => {
+    const clamped = clampNumber(minutesValue, 1, 120, sprintMinutes);
+    onSetDurationMinutes(clamped);
+    setEditingTime(false);
+  };
+
+  const durationPresets = mode === 'focus' ? [10, 15, 25, 45, 60] : [5, 10, 15];
 
   return (
     <section className="bg-white rounded-2xl border border-[#7C9A82]/18 shadow-sm p-4 space-y-3">
@@ -127,7 +146,10 @@ export function CozySprintRoom({
         <div className="inline-flex rounded-xl bg-[#FAF8F5] p-1 border border-[#7C9A82]/15">
           <button
             type="button"
-            onClick={() => onToggleMode('focus')}
+            onClick={() => {
+              setEditingTime(false);
+              onToggleMode('focus');
+            }}
             className={`px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
               mode === 'focus'
                 ? 'bg-[#7C9A82] text-white shadow-xs'
@@ -138,7 +160,10 @@ export function CozySprintRoom({
           </button>
           <button
             type="button"
-            onClick={() => onToggleMode('break')}
+            onClick={() => {
+              setEditingTime(false);
+              onToggleMode('break');
+            }}
             className={`inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
               mode === 'break'
                 ? 'bg-[#E08E79] text-white shadow-xs'
@@ -208,12 +233,72 @@ export function CozySprintRoom({
       {/* Countdown Card */}
       <div className="rounded-xl bg-[#FAF8F5] border border-[#7C9A82]/15 p-3.5 flex flex-col items-center text-center gap-3">
         <div className="w-full max-w-xs space-y-1.5">
-          <div
-            className="text-4xl font-bold tracking-tight text-[#2A2E2B] tabular-nums"
-            aria-live="polite"
-          >
-            {formatMMSS(secondsLeft)}
-          </div>
+          {!editingTime ? (
+            <button
+              type="button"
+              onClick={openTimeEditor}
+              title="Click to edit timer minutes"
+              className="group inline-flex items-center justify-center gap-2 px-3 py-0.5 rounded-xl hover:bg-white/80 transition cursor-pointer"
+            >
+              <span
+                className="text-4xl font-bold tracking-tight text-[#2A2E2B] tabular-nums"
+                aria-live="polite"
+              >
+                {formatMMSS(secondsLeft)}
+              </span>
+              <Pencil className="w-3.5 h-3.5 text-[#8E9690] group-hover:text-[#5E7D64] transition" />
+            </button>
+          ) : (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                applyDraftMinutes(Number(draftMinutes));
+              }}
+              className="space-y-2 py-1"
+            >
+              <div className="flex items-center justify-center gap-1.5">
+                <input
+                  type="number"
+                  min={1}
+                  max={120}
+                  autoFocus
+                  value={draftMinutes}
+                  onChange={(e) => setDraftMinutes(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape') setEditingTime(false);
+                  }}
+                  aria-label="Timer minutes"
+                  className="w-20 px-2.5 py-1.5 rounded-xl bg-white border border-[#7C9A82]/40 text-center text-lg font-bold text-[#2A2E2B] focus:outline-none focus:ring-2 focus:ring-[#7C9A82]/40"
+                />
+                <span className="text-xs font-medium text-[#666E68]">min</span>
+                <button
+                  type="submit"
+                  className="px-3 py-1.5 rounded-xl bg-[#7C9A82] hover:bg-[#6A8870] text-white text-xs font-semibold cursor-pointer"
+                >
+                  Set
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEditingTime(false)}
+                  className="px-2 py-1.5 rounded-xl text-xs text-[#666E68] hover:text-[#2A2E2B] cursor-pointer"
+                >
+                  Cancel
+                </button>
+              </div>
+              <div className="flex flex-wrap items-center justify-center gap-1">
+                {durationPresets.map((mins) => (
+                  <button
+                    key={mins}
+                    type="button"
+                    onClick={() => applyDraftMinutes(mins)}
+                    className="px-2 py-0.5 rounded-lg bg-white border border-[#7C9A82]/25 hover:border-[#7C9A82] text-[11px] font-semibold text-[#2A2E2B] cursor-pointer"
+                  >
+                    {mins}m
+                  </button>
+                ))}
+              </div>
+            </form>
+          )}
           <div className="w-full h-2 rounded-full bg-[#7C9A82]/15 overflow-hidden">
             <div
               className={`h-full rounded-full transition-all duration-500 ${

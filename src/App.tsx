@@ -510,6 +510,29 @@ export function App() {
     setTotalSeconds((prev) => Math.min(maxTimerSeconds, prev + 5 * 60));
   }, [isRunning]);
 
+  const handleSetDurationMinutes = useCallback(
+    (minutes: number) => {
+      const safeMins = clampNumber(minutes, 1, 120, workspace.sprintMinutes);
+      const secs = safeMins * 60;
+      completedRunRef.current = false;
+      endTimeMsRef.current = null;
+      setCompletionBanner(null);
+      setIsRunning(false);
+      setTotalSeconds(secs);
+      setSecondsLeft(secs);
+      if (timerMode === 'focus') {
+        const persistedSprint = clampNumber(
+          safeMins,
+          MIN_SPRINT_MINUTES,
+          MAX_SPRINT_MINUTES,
+          25,
+        );
+        setWorkspace((prev) => ({ ...prev, sprintMinutes: persistedSprint }));
+      }
+    },
+    [timerMode, workspace.sprintMinutes],
+  );
+
   const handleToggleChime = useCallback(() => {
     setWorkspace((prev) => ({ ...prev, chimeEnabled: !prev.chimeEnabled }));
   }, []);
@@ -886,6 +909,7 @@ export function App() {
               onStartPause={handleStartPause}
               onReset={handleResetTimer}
               onAddFiveMinutes={handleAddFiveMinutes}
+              onSetDurationMinutes={handleSetDurationMinutes}
               onChangeSound={handleChangeSound}
               onChangeVolume={handleChangeVolume}
               onToggleChime={handleToggleChime}
