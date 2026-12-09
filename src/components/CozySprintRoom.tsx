@@ -15,12 +15,10 @@ import {
   ChevronUp,
   Pencil,
 } from 'lucide-react';
-import { SoundBox } from './SoundBox.tsx';
 import type { ChimeKind } from '../lib/chimeAudio.ts';
 import { PLANNED_BREAK_PRESETS } from '../lib/detox.ts';
 import { clampNumber } from '../lib/validation.ts';
 import type {
-  AmbientSoundType,
   EnergyLevel,
   GuestProfile,
   StudyRoomMate,
@@ -36,11 +34,6 @@ interface CozySprintRoomProps {
   isRunning: boolean;
   sprintMinutes: number;
   plannedBreakArmedMinutes: number | null;
-  ambientSound: AmbientSoundType;
-  ambientVolume: number;
-  chimeEnabled: boolean;
-  dopamineCuesEnabled: boolean;
-  notificationPermission: NotificationPermission | 'unsupported';
   completionBanner: ChimeKind | 'reward_done' | null;
   profile: GuestProfile;
   goal: string;
@@ -51,11 +44,6 @@ interface CozySprintRoomProps {
   onReset: () => void;
   onAddFiveMinutes: () => void;
   onSetDurationMinutes: (minutes: number) => void;
-  onChangeSound: (sound: AmbientSoundType) => void;
-  onChangeVolume: (vol: number) => void;
-  onToggleChime: () => void;
-  onToggleDopamineCues: () => void;
-  onEnableBrowserAlerts: () => void;
   onDismissCompletionBanner: () => void;
   onStartBreak: () => void;
   onStartNextNudge: () => void;
@@ -80,11 +68,6 @@ export function CozySprintRoom({
   isRunning,
   sprintMinutes,
   plannedBreakArmedMinutes,
-  ambientSound,
-  ambientVolume,
-  chimeEnabled,
-  dopamineCuesEnabled,
-  notificationPermission,
   completionBanner,
   profile,
   goal,
@@ -95,11 +78,6 @@ export function CozySprintRoom({
   onReset,
   onAddFiveMinutes,
   onSetDurationMinutes,
-  onChangeSound,
-  onChangeVolume,
-  onToggleChime,
-  onToggleDopamineCues,
-  onEnableBrowserAlerts,
   onDismissCompletionBanner,
   onStartBreak,
   onStartNextNudge,
@@ -412,20 +390,6 @@ export function CozySprintRoom({
           ))}
         </div>
       </div>
-
-      {/* Nori Sound Box (Calming Study & Dopamine Sparks) */}
-      <SoundBox
-        ambientSound={ambientSound}
-        ambientVolume={ambientVolume}
-        chimeEnabled={chimeEnabled}
-        dopamineCuesEnabled={dopamineCuesEnabled}
-        notificationPermission={notificationPermission}
-        onChangeSound={onChangeSound}
-        onChangeVolume={onChangeVolume}
-        onToggleChime={onToggleChime}
-        onToggleDopamineCues={onToggleDopamineCues}
-        onEnableBrowserAlerts={onEnableBrowserAlerts}
-      />
 
       {/* Collapsible Cozy Study Room */}
       <div className="rounded-xl nori-glass-inset">

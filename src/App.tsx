@@ -27,7 +27,6 @@ import {
   notifyPhaseComplete,
   playDopamineSound,
   playGentleChime,
-  requestBrowserNotificationPermission,
   type ChimeKind,
 } from './lib/chimeAudio.ts';
 import { buildSprintSummaryText } from './lib/shareSummary.ts';
@@ -108,14 +107,6 @@ export function App() {
   const [totalSeconds, setTotalSeconds] = useState(workspace.sprintMinutes * 60);
   const [isRunning, setIsRunning] = useState(false);
   const [completionBanner, setCompletionBanner] = useState<ChimeKind | 'reward_done' | null>(null);
-  const [notificationPermission, setNotificationPermission] = useState<
-    NotificationPermission | 'unsupported'
-  >(() => {
-    if (typeof window === 'undefined' || typeof Notification === 'undefined') {
-      return 'unsupported';
-    }
-    return Notification.permission;
-  });
   const completedRunRef = useRef(false);
   const endTimeMsRef = useRef<number | null>(null);
   const cheeredMateIdsRef = useRef<Set<string>>(new Set());
@@ -536,19 +527,6 @@ export function App() {
     [timerMode, workspace.sprintMinutes],
   );
 
-  const handleToggleChime = useCallback(() => {
-    setWorkspace((prev) => ({ ...prev, chimeEnabled: !prev.chimeEnabled }));
-  }, []);
-
-  const handleToggleDopamineCues = useCallback(() => {
-    setWorkspace((prev) => ({ ...prev, dopamineCuesEnabled: !prev.dopamineCuesEnabled }));
-  }, []);
-
-  const handleEnableBrowserAlerts = useCallback(async () => {
-    const result = await requestBrowserNotificationPermission();
-    setNotificationPermission(result);
-  }, []);
-
   const handleStartBreak = useCallback(() => {
     completedRunRef.current = false;
     setCompletionBanner(null);
@@ -948,11 +926,6 @@ export function App() {
                 isRunning={isRunning}
                 sprintMinutes={workspace.sprintMinutes}
                 plannedBreakArmedMinutes={plannedBreakArmedMinutes}
-                ambientSound={workspace.ambientSound}
-                ambientVolume={workspace.ambientVolume}
-                chimeEnabled={workspace.chimeEnabled}
-                dopamineCuesEnabled={workspace.dopamineCuesEnabled}
-                notificationPermission={notificationPermission}
                 completionBanner={completionBanner}
                 profile={workspace.profile}
                 goal={workspace.goal}
@@ -963,11 +936,6 @@ export function App() {
                 onReset={handleResetTimer}
                 onAddFiveMinutes={handleAddFiveMinutes}
                 onSetDurationMinutes={handleSetDurationMinutes}
-                onChangeSound={handleChangeSound}
-                onChangeVolume={handleChangeVolume}
-                onToggleChime={handleToggleChime}
-                onToggleDopamineCues={handleToggleDopamineCues}
-                onEnableBrowserAlerts={() => void handleEnableBrowserAlerts()}
                 onDismissCompletionBanner={() => setCompletionBanner(null)}
                 onStartBreak={handleStartBreak}
                 onStartNextNudge={handleStartNextNudge}
