@@ -6,6 +6,9 @@ import { CozySprintRoom, type SprintTimerMode } from './components/CozySprintRoo
 import { SipSleepGauge } from './components/SipSleepGauge.tsx';
 import { DopamineSwapDrawer } from './components/DopamineSwapDrawer.tsx';
 import { ParkingLotCard } from './components/ParkingLotCard.tsx';
+import { SceneBackdrop } from './components/SceneBackdrop.tsx';
+import { HeroFocusStage } from './components/HeroFocusStage.tsx';
+import { getSceneForSound } from './lib/scenes.ts';
 import {
   computeUpdatedStreak,
   getLocalDateKey,
@@ -842,100 +845,154 @@ export function App() {
     ],
   );
 
+  const activeScene = getSceneForSound(workspace.ambientSound);
+  const nextActiveStep = workspace.microSteps.find((s) => !s.done);
+  const toolsRef = useRef<HTMLDivElement>(null);
+
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#FAF8F5] text-[#2A2E2B] flex flex-col">
+    <div
+      className={`relative min-h-screen overflow-x-hidden flex flex-col transition-colors duration-500 ${
+        activeScene.isDarkScene ? 'text-[#FAF8F5]' : 'text-[#2A2E2B]'
+      }`}
+    >
+      <SceneBackdrop activeSound={workspace.ambientSound} />
+
       <HeaderBar
         profile={workspace.profile}
         momentum={workspace.momentum}
         summaryText={summaryText}
+        isDarkScene={activeScene.isDarkScene}
         onUpdateProfile={handleUpdateProfile}
         onResetWorkspace={handleResetWorkspace}
       />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-3.5 space-y-3.5">
-        {/* Energy-Matched 3-Minute Nudge Strip */}
-        <NudgeStrip
-          energyLevel={workspace.energyLevel}
+      <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pb-8 space-y-6">
+        {/* Atmospheric Hero Focus Stage & Bottom Scene Switcher */}
+        <HeroFocusStage
+          mode={timerMode}
+          rewardLabel={rewardLabel}
+          secondsLeft={secondsLeft}
+          totalSeconds={totalSeconds}
+          isRunning={isRunning}
+          sprintMinutes={workspace.sprintMinutes}
+          plannedBreakArmedMinutes={plannedBreakArmedMinutes}
+          ambientSound={workspace.ambientSound}
+          ambientVolume={workspace.ambientVolume}
+          completionBanner={completionBanner}
           goal={workspace.goal}
-          microSteps={workspace.microSteps}
-          activeTrigger={workspace.activeTrigger}
-          onChangeEnergy={handleChangeEnergy}
-          onChangeGoal={handleChangeGoal}
+          energyLevel={workspace.energyLevel}
+          nextStep={nextActiveStep}
+          onToggleMode={handleToggleMode}
+          onStartPause={handleStartPause}
+          onReset={handleResetTimer}
+          onAddFiveMinutes={handleAddFiveMinutes}
+          onSetDurationMinutes={handleSetDurationMinutes}
+          onChangeSound={handleChangeSound}
+          onChangeVolume={handleChangeVolume}
           onCrushStep={handleCrushStep}
-          onAddStep={handleAddStep}
-          onDeleteStep={handleDeleteStep}
+          onChangeEnergy={handleChangeEnergy}
           onOpenSwapDrawer={() => setSwapDrawerOpen(true)}
+          onDismissCompletionBanner={() => setCompletionBanner(null)}
+          onStartBreak={handleStartBreak}
+          onStartNextNudge={handleStartNextNudge}
+          onScrollToTools={() =>
+            toolsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          }
         />
 
-        {/* Responsive Space-Conscious 2-column Workspace */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-          <div className="lg:col-span-6 space-y-4">
-            <SessionBuilderChat
-              messages={workspace.chatHistory}
-              isLoading={chatLoading}
-              onSendMessage={handleSendMessage}
-              onApplyPatch={handleApplyPatch}
-            />
+        {/* Workspace Tools Dock (frosted glass over atmospheric background) */}
+        <div
+          ref={toolsRef}
+          className={`rounded-3xl p-3.5 sm:p-5 space-y-4 transition-all duration-500 text-[#2A2E2B] ${
+            activeScene.isDarkScene
+              ? 'bg-[#FAF8F5]/92 backdrop-blur-xl border border-white/30 shadow-2xl'
+              : 'bg-white/60 backdrop-blur-md border border-[#7C9A82]/15 shadow-sm'
+          }`}
+        >
+          {/* Full Micro-Step Queue & Energy Strip */}
+          <NudgeStrip
+            energyLevel={workspace.energyLevel}
+            goal={workspace.goal}
+            microSteps={workspace.microSteps}
+            activeTrigger={workspace.activeTrigger}
+            onChangeEnergy={handleChangeEnergy}
+            onChangeGoal={handleChangeGoal}
+            onCrushStep={handleCrushStep}
+            onAddStep={handleAddStep}
+            onDeleteStep={handleDeleteStep}
+            onOpenSwapDrawer={() => setSwapDrawerOpen(true)}
+          />
 
-            <ParkingLotCard
-              items={workspace.parkingLot}
-              onAddItem={handleAddParkingItem}
-              onToggleDone={handleToggleParkingItem}
-              onDeleteItem={handleDeleteParkingItem}
-              onPromoteToNudge={handlePromoteParkingToNudge}
-            />
-          </div>
+          {/* Responsive Space-Conscious 2-column Workspace */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <div className="lg:col-span-6 space-y-4">
+              <SessionBuilderChat
+                messages={workspace.chatHistory}
+                isLoading={chatLoading}
+                onSendMessage={handleSendMessage}
+                onApplyPatch={handleApplyPatch}
+              />
 
-          <div className="lg:col-span-6 space-y-4">
-            <CozySprintRoom
-              mode={timerMode}
-              rewardLabel={rewardLabel}
-              secondsLeft={secondsLeft}
-              totalSeconds={totalSeconds}
-              isRunning={isRunning}
-              sprintMinutes={workspace.sprintMinutes}
-              plannedBreakArmedMinutes={plannedBreakArmedMinutes}
-              ambientSound={workspace.ambientSound}
-              ambientVolume={workspace.ambientVolume}
-              chimeEnabled={workspace.chimeEnabled}
-              dopamineCuesEnabled={workspace.dopamineCuesEnabled}
-              notificationPermission={notificationPermission}
-              completionBanner={completionBanner}
-              profile={workspace.profile}
-              goal={workspace.goal}
-              energyLevel={workspace.energyLevel}
-              roomMates={roomMates}
-              onToggleMode={handleToggleMode}
-              onStartPause={handleStartPause}
-              onReset={handleResetTimer}
-              onAddFiveMinutes={handleAddFiveMinutes}
-              onSetDurationMinutes={handleSetDurationMinutes}
-              onChangeSound={handleChangeSound}
-              onChangeVolume={handleChangeVolume}
-              onToggleChime={handleToggleChime}
-              onToggleDopamineCues={handleToggleDopamineCues}
-              onEnableBrowserAlerts={() => void handleEnableBrowserAlerts()}
-              onDismissCompletionBanner={() => setCompletionBanner(null)}
-              onStartBreak={handleStartBreak}
-              onStartNextNudge={handleStartNextNudge}
-              onStartPlannedBreakNow={handleStartPlannedBreakNow}
-              onArmPlannedBreak={setPlannedBreakArmedMinutes}
-              onOpenSwapDrawer={() => setSwapDrawerOpen(true)}
-              onSendCheers={handleSendCheers}
-            />
+              <ParkingLotCard
+                items={workspace.parkingLot}
+                onAddItem={handleAddParkingItem}
+                onToggleDone={handleToggleParkingItem}
+                onDeleteItem={handleDeleteParkingItem}
+                onPromoteToNudge={handlePromoteParkingToNudge}
+              />
+            </div>
 
-            <SipSleepGauge
-              caffeineLogs={workspace.caffeineLogs}
-              targetBedtime={workspace.targetBedtime}
-              windDownChecklist={workspace.windDownChecklist}
-              onAddCaffeine={handleAddCaffeine}
-              onRemoveCaffeine={handleRemoveCaffeine}
-              onClearCaffeine={handleClearCaffeine}
-              onChangeBedtime={handleChangeBedtime}
-              onToggleWindDownItem={handleToggleWindDownItem}
-              onAddWindDownItem={handleAddWindDownItem}
-              onResetWindDownChecklist={handleResetWindDownChecklist}
-            />
+            <div className="lg:col-span-6 space-y-4">
+              <CozySprintRoom
+                mode={timerMode}
+                rewardLabel={rewardLabel}
+                secondsLeft={secondsLeft}
+                totalSeconds={totalSeconds}
+                isRunning={isRunning}
+                sprintMinutes={workspace.sprintMinutes}
+                plannedBreakArmedMinutes={plannedBreakArmedMinutes}
+                ambientSound={workspace.ambientSound}
+                ambientVolume={workspace.ambientVolume}
+                chimeEnabled={workspace.chimeEnabled}
+                dopamineCuesEnabled={workspace.dopamineCuesEnabled}
+                notificationPermission={notificationPermission}
+                completionBanner={completionBanner}
+                profile={workspace.profile}
+                goal={workspace.goal}
+                energyLevel={workspace.energyLevel}
+                roomMates={roomMates}
+                onToggleMode={handleToggleMode}
+                onStartPause={handleStartPause}
+                onReset={handleResetTimer}
+                onAddFiveMinutes={handleAddFiveMinutes}
+                onSetDurationMinutes={handleSetDurationMinutes}
+                onChangeSound={handleChangeSound}
+                onChangeVolume={handleChangeVolume}
+                onToggleChime={handleToggleChime}
+                onToggleDopamineCues={handleToggleDopamineCues}
+                onEnableBrowserAlerts={() => void handleEnableBrowserAlerts()}
+                onDismissCompletionBanner={() => setCompletionBanner(null)}
+                onStartBreak={handleStartBreak}
+                onStartNextNudge={handleStartNextNudge}
+                onStartPlannedBreakNow={handleStartPlannedBreakNow}
+                onArmPlannedBreak={setPlannedBreakArmedMinutes}
+                onOpenSwapDrawer={() => setSwapDrawerOpen(true)}
+                onSendCheers={handleSendCheers}
+              />
+
+              <SipSleepGauge
+                caffeineLogs={workspace.caffeineLogs}
+                targetBedtime={workspace.targetBedtime}
+                windDownChecklist={workspace.windDownChecklist}
+                onAddCaffeine={handleAddCaffeine}
+                onRemoveCaffeine={handleRemoveCaffeine}
+                onClearCaffeine={handleClearCaffeine}
+                onChangeBedtime={handleChangeBedtime}
+                onToggleWindDownItem={handleToggleWindDownItem}
+                onAddWindDownItem={handleAddWindDownItem}
+                onResetWindDownChecklist={handleResetWindDownChecklist}
+              />
+            </div>
           </div>
         </div>
       </main>
@@ -949,7 +1006,11 @@ export function App() {
         onDoSwap={handleDoSwap}
       />
 
-      <footer className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-3 text-center text-xs text-[#666E68]">
+      <footer
+        className={`relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 py-3 text-center text-xs ${
+          activeScene.isDarkScene ? 'text-[#FAF8F5]/70' : 'text-[#666E68]'
+        }`}
+      >
         Nori keeps your notes &amp; session history private in your browser by default. Take one tiny step at a time.
       </footer>
     </div>

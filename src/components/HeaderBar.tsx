@@ -21,6 +21,7 @@ interface HeaderBarProps {
   profile: GuestProfile;
   momentum: MomentumStats;
   summaryText: string;
+  isDarkScene?: boolean;
   onUpdateProfile: (next: Partial<GuestProfile>) => void;
   onResetWorkspace: () => void;
 }
@@ -29,6 +30,7 @@ export function HeaderBar({
   profile,
   momentum,
   summaryText,
+  isDarkScene = false,
   onUpdateProfile,
   onResetWorkspace,
 }: HeaderBarProps) {
@@ -69,23 +71,36 @@ export function HeaderBar({
   };
 
   return (
-    <header className="w-full border-b border-[#7C9A82]/15 bg-[#FAF8F5]/90 backdrop-blur-md sticky top-0 z-30">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-col gap-2.5 md:flex-row md:items-center md:justify-between">
+    <header
+      className={`w-full border-b backdrop-blur-md sticky top-0 z-30 transition-colors duration-500 ${
+        isDarkScene
+          ? 'border-white/10 bg-black/28 text-[#FAF8F5]'
+          : 'border-[#7C9A82]/15 bg-[#FAF8F5]/85 text-[#2A2E2B]'
+      }`}
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
         {/* Brand + Profile Pill */}
         <div className="flex items-center justify-between gap-3 min-w-0">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-10 h-10 rounded-2xl bg-[#7C9A82] text-[#FAF8F5] flex items-center justify-center shadow-sm shrink-0">
-              <Leaf className="w-5 h-5" />
+            <div
+              className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
+                isDarkScene ? 'bg-white/15 text-[#FAF8F5]' : 'bg-[#7C9A82] text-[#FAF8F5]'
+              }`}
+            >
+              <Leaf className="w-4 h-4" />
             </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h1 className="text-lg font-bold tracking-tight text-[#2A2E2B]">Nori</h1>
-                <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#7C9A82]/12 text-[#4E6B53] shrink-0">
-                  <Lock className="w-3 h-3" />
-                  Local-first
-                </span>
-              </div>
-              <p className="text-xs text-[#666E68] truncate">Cozy focus, energy &amp; wind-down companion</p>
+            <div className="min-w-0 flex items-center gap-2.5">
+              <h1 className="text-sm font-bold tracking-[0.2em] uppercase">Nori</h1>
+              <span
+                className={`inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full shrink-0 ${
+                  isDarkScene
+                    ? 'bg-white/12 text-[#FAF8F5]/80'
+                    : 'bg-[#7C9A82]/12 text-[#4E6B53]'
+                }`}
+              >
+                <Lock className="w-2.5 h-2.5" />
+                Local
+              </span>
             </div>
           </div>
 
@@ -98,66 +113,76 @@ export function HeaderBar({
                 setDraftAvatar(profile.avatar);
                 setEditing((v) => !v);
               }}
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-white border border-[#7C9A82]/20 shadow-xs text-sm font-medium text-[#2A2E2B] hover:border-[#7C9A82]/50 transition"
+              className={`inline-flex items-center gap-2 px-3 py-1 rounded-full border text-xs font-medium transition ${
+                isDarkScene
+                  ? 'bg-black/30 border-white/15 text-[#FAF8F5]'
+                  : 'bg-white border-[#7C9A82]/20 text-[#2A2E2B]'
+              }`}
             >
               <span>{profile.avatar}</span>
-              <span className="max-w-[110px] truncate">{profile.nickname}</span>
-              <Pencil className="w-3.5 h-3.5 text-[#666E68]" />
+              <span className="max-w-[100px] truncate">{profile.nickname}</span>
+              <Pencil className="w-3 h-3 opacity-70" />
             </button>
           </div>
         </div>
 
         {/* Gentle Momentum Bar + Desktop Profile */}
-        <div className="flex flex-wrap items-center justify-between md:justify-end gap-2 sm:gap-2.5">
+        <div className="flex flex-wrap items-center justify-between md:justify-end gap-2">
           <div
-            className="flex flex-wrap items-center gap-2 bg-white/85 border border-[#7C9A82]/15 rounded-2xl px-3 py-1.5 shadow-xs"
+            className={`flex flex-wrap items-center gap-2 rounded-full px-3 py-1 border text-xs ${
+              isDarkScene
+                ? 'bg-black/30 border-white/15 text-[#FAF8F5]/90'
+                : 'bg-white/85 border-[#7C9A82]/15 text-[#2A2E2B]'
+            }`}
             aria-label="Gentle Momentum Bar"
           >
-            <div className="flex items-center gap-1.5 text-xs font-medium text-[#2A2E2B] pr-2 border-r border-[#7C9A82]/15">
+            <div className="flex items-center gap-1 font-medium pr-2 border-r border-current/15">
               <CheckCircle2 className="w-3.5 h-3.5 text-[#7C9A82]" />
               <span>{momentum.sprintsCompleted}</span>
-              <span className="text-[#666E68] hidden sm:inline">sprints</span>
+              <span className="opacity-70 hidden sm:inline">sprints</span>
             </div>
-            <div className="flex items-center gap-1.5 text-xs font-medium text-[#2A2E2B] pr-2 border-r border-[#7C9A82]/15">
+            <div className="flex items-center gap-1 font-medium pr-2 border-r border-current/15">
               <Sparkles className="w-3.5 h-3.5 text-[#E08E79]" />
               <span>{momentum.nudgesCrushed}</span>
-              <span className="text-[#666E68] hidden sm:inline">nudges</span>
+              <span className="opacity-70 hidden sm:inline">nudges</span>
             </div>
-            <div className="flex items-center gap-1.5 text-xs font-medium text-[#2A2E2B] pr-2 border-r border-[#7C9A82]/15">
+            <div className="flex items-center gap-1 font-medium pr-2 border-r border-current/15">
               <Flame className="w-3.5 h-3.5 text-[#E08E79]" />
               <span>{momentum.streakDays}d</span>
-              <span className="text-[#666E68] hidden sm:inline">streak</span>
             </div>
-            <div className="flex items-center gap-1.5 text-xs font-medium text-[#2A2E2B] pr-2 border-r border-[#7C9A82]/15">
+            <div className="flex items-center gap-1 font-medium pr-2 border-r border-current/15">
               <Heart className="w-3.5 h-3.5 text-[#E08E79]" />
               <span>{momentum.cheersSent}</span>
-              <span className="text-[#666E68] hidden sm:inline">cheers</span>
             </div>
             <div
-              className="flex items-center gap-1 text-xs font-medium text-[#2A2E2B]"
+              className="flex items-center gap-1 font-medium"
               title="Conscious resets: dopamine swaps & planned guilt-free breaks"
             >
-              <span className="text-[#5E7D64] font-semibold">
+              <span className={isDarkScene ? 'text-[#A9CBB0]' : 'text-[#5E7D64]'}>
                 {momentum.swapsCompleted + momentum.plannedBreaksTaken}
               </span>
-              <span className="text-[#666E68] hidden sm:inline">resets</span>
+              <span className="opacity-70 hidden sm:inline">resets</span>
             </div>
           </div>
 
           <button
             type="button"
             onClick={() => void handleCopySummary()}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-white border border-[#7C9A82]/25 hover:border-[#7C9A82] shadow-xs text-xs font-semibold text-[#2A2E2B] transition cursor-pointer"
+            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-medium transition cursor-pointer ${
+              isDarkScene
+                ? 'bg-black/30 border-white/15 text-[#FAF8F5] hover:bg-white/15'
+                : 'bg-white border-[#7C9A82]/25 text-[#2A2E2B] hover:border-[#7C9A82]'
+            }`}
           >
             {copied ? (
               <>
                 <Check className="w-3.5 h-3.5 text-[#7C9A82]" />
-                <span className="text-[#4E6B53]">Copied!</span>
+                <span>Copied!</span>
               </>
             ) : (
               <>
                 <Share2 className="w-3.5 h-3.5 text-[#7C9A82]" />
-                <span>Copy Day Summary</span>
+                <span>Share</span>
               </>
             )}
           </button>
@@ -170,11 +195,15 @@ export function HeaderBar({
                 setDraftAvatar(profile.avatar);
                 setEditing((v) => !v);
               }}
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-2xl bg-white border border-[#7C9A82]/20 shadow-xs text-sm font-medium text-[#2A2E2B] hover:border-[#7C9A82]/50 transition cursor-pointer"
+              className={`inline-flex items-center gap-2 px-3 py-1 rounded-full border text-xs font-medium transition cursor-pointer ${
+                isDarkScene
+                  ? 'bg-black/30 border-white/15 text-[#FAF8F5] hover:bg-white/15'
+                  : 'bg-white border-[#7C9A82]/20 text-[#2A2E2B] hover:border-[#7C9A82]/50'
+              }`}
             >
-              <span className="text-base leading-none">{profile.avatar}</span>
-              <span className="max-w-[140px] truncate">{profile.nickname}</span>
-              <Pencil className="w-3.5 h-3.5 text-[#666E68]" />
+              <span className="text-sm leading-none">{profile.avatar}</span>
+              <span className="max-w-[120px] truncate">{profile.nickname}</span>
+              <Pencil className="w-3 h-3 opacity-70" />
             </button>
           </div>
         </div>
@@ -183,7 +212,7 @@ export function HeaderBar({
       {/* Clipboard Fallback Bar (if clipboard permission is blocked) */}
       {fallbackSummary !== null && (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-2.5">
-          <div className="bg-white rounded-2xl border border-[#7C9A82]/25 px-3.5 py-2.5 shadow-sm flex items-center gap-2">
+          <div className="bg-white text-[#2A2E2B] rounded-2xl border border-[#7C9A82]/25 px-3.5 py-2.5 shadow-sm flex items-center gap-2">
             <span className="text-xs font-medium text-[#666E68] shrink-0">
               Select &amp; copy:
             </span>
@@ -210,7 +239,7 @@ export function HeaderBar({
       {/* Inline Profile Editor Popover */}
       {editing && (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-2.5">
-          <div className="bg-white rounded-2xl border border-[#7C9A82]/25 p-4 shadow-md flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="bg-white text-[#2A2E2B] rounded-2xl border border-[#7C9A82]/25 p-4 shadow-md flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="space-y-3 flex-1">
               <div>
                 <label className="block text-xs font-semibold text-[#666E68] mb-1">

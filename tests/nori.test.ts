@@ -16,6 +16,7 @@ import { requestNoriSession } from '../src/lib/apiClient.ts';
 import vercelSessionChatHandler from '../api/session-chat.ts';
 import { AMBIENT_SOUND_OPTIONS } from '../src/lib/ambientAudio.ts';
 import { DOPAMINE_SOUND_OPTIONS, playDopamineSound } from '../src/lib/chimeAudio.ts';
+import { STUDY_SCENES, getSceneForSound } from '../src/lib/scenes.ts';
 import {
   MAX_PARKING_LOT_CHARS,
   MAX_PLANNED_BREAK_MINUTES,
@@ -666,5 +667,18 @@ describe('Adversarial security & loophole regression suite', () => {
 
     // Safe no-op in non-DOM test environment
     expect(() => playDopamineSound('sparkle_win', 0.4)).not.toThrow();
+
+    expect(STUDY_SCENES.length).toBe(AMBIENT_SOUND_OPTIONS.length);
+    for (const opt of AMBIENT_SOUND_OPTIONS) {
+      const scene = getSceneForSound(opt.id);
+      expect(scene.sound).toBe(opt.id);
+      if (opt.id === 'off') {
+        expect(scene.isDarkScene).toBe(false);
+        expect(scene.imagePath).toBeNull();
+      } else {
+        expect(scene.isDarkScene).toBe(true);
+        expect(scene.imagePath).toMatch(/^\/scenes\/.+\.jpg$/);
+      }
+    }
   });
 });
