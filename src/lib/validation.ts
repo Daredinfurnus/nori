@@ -130,6 +130,7 @@ export const RawSessionPatchSchema = z.object({
   goal_label: z
     .string()
     .optional()
+    .nullable()
     .transform((s) => (s ? sanitizePlainText(s, MAX_GOAL_CHARS) : undefined)),
   caffeine_event: RawCaffeineEventSchema.optional().nullable(),
   target_bedtime: z
@@ -159,6 +160,14 @@ export const RawLLMSessionOutputSchema = z.object({
     .transform((s) => sanitizePlainText(s, 500))
     .refine((s) => s.length > 0, 'Reply cannot be empty'),
   session_patch: RawSessionPatchSchema.optional().nullable(),
+});
+
+const LooseLLMSessionReplySchema = z.object({
+  reply: z
+    .string()
+    .transform((s) => sanitizePlainText(s, 500))
+    .refine((s) => s.length > 0, 'Reply cannot be empty'),
+  session_patch: z.unknown().optional(),
 });
 
 export function normalizeSessionPatch(patch: {
@@ -240,13 +249,25 @@ export function normalizeSessionChatResponse(
   raw: unknown,
   source: SessionChatResponse['source'],
 ): SessionChatResponse | null {
-  const parsed = RawLLMSessionOutputSchema.safeParse(raw);
-  if (!parsed.success) return null;
+  const strictParsed = RawLLMSessionOutputSchema.safeParse(raw);
+  if (strictParsed.success) {
+    return {
+      reply: strictParsed.data.reply,
+      ...(strictParsed.data.session_patch
+        ? { session_patch: normalizeSessionPatch(strictParsed.data.session_patch) }
+        : {}),
+      source,
+    };
+  }
+
+  // If the LLM returned a valid conversational reply with an empty/partial session_patch,
+  // preserve the reply rather than discarding the live AI response.
+  const looseParsed = LooseLLMSessionReplySchema.safeParse(raw);
+  if (!looseParsed.success) return null;
+  const patchParsed = RawSessionPatchSchema.safeParse(looseParsed.data.session_patch);
   return {
-    reply: parsed.data.reply,
-    ...(parsed.data.session_patch
-      ? { session_patch: normalizeSessionPatch(parsed.data.session_patch) }
-      : {}),
+    reply: looseParsed.data.reply,
+    ...(patchParsed.success ? { session_patch: normalizeSessionPatch(patchParsed.data) } : {}),
     source,
   };
 }

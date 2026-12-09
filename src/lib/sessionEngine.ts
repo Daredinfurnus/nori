@@ -297,17 +297,17 @@ export function buildDeterministicSessionReply(
       /\b(session|sprint|focus|timer|plan|start)\b/.test(lower),
   );
 
-  // 1. Conversational greetings (no forced sprint card)
+  // 1. Conversational greetings (handles stretched letters like hiii, heyyy, hellooo)
   if (
     !hasSessionSignals &&
-    /^(hi|hey|hello|yo|sup|hiya|hola|howdy|good\s+(morning|afternoon|evening)|what'?s\s+up)\b/.test(
+    /^(h+i+|h+e+y+|h+e+l+o+|y+o+|s+u+p+|hiya+|hola+|howdy|good\s+(morning|afternoon|evening)|what'?s\s+up)\b/.test(
       lower,
     )
   ) {
     return {
       reply: pickVariant(lower, [
-        "Hey there! Good to have you here. Tell me what you're working on, how your energy feels, or any coffee/chai you've had—and I'll build a gentle session for you.",
-        "Hi! Welcome in. Whenever you're ready, share one thing you'd like to start (even for 10 minutes) or ask me anything about focus, caffeine, or winding down.",
+        "Heyyy! Good to have you here. How's your energy holding up right now—or just hanging out?",
+        "Hi there! Welcome in. Whenever you feel like starting something (even 10 chill minutes), just drop it here.",
       ]),
       source: 'fallback',
     };
@@ -352,13 +352,13 @@ export function buildDeterministicSessionReply(
     };
   }
 
-  // 5. Short/casual/unclear chat with no actionable task/session cues -> friendly conversational prompt
+  // 5. Short/casual/unclear chat with no actionable task/session cues -> natural conversational prompt
   if (!hasSessionSignals) {
     return {
       reply: pickVariant(lower, [
-        `I heard "${cleaned}"—want to tell me a bit more? Share how your energy feels right now or one small task you're eyeing, and we can turn it into an easy 10–25 minute start.`,
-        'I am listening! If you want a focus plan, tell me what you need to tackle and how tired or sharp you feel—or hit Dopamine Swap if you just need a 2-minute reset.',
-        'Got it! Whenever you want to kick off a session, just tell me the task, how many minutes you have, or any drinks/bedtime you want tracked.',
+        "Haha fair—I'm hanging out too. If you feel like tackling one tiny thing later, just toss it here whenever.",
+        "I'm right here! Drop whatever's on your mind, or let me know if you want a quick 10–25m setup.",
+        "Valid! Whenever you want to turn a random thought or task into an easy mini-sprint, I've got you.",
       ]),
       source: 'fallback',
     };

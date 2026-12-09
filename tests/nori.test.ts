@@ -681,4 +681,42 @@ describe('Adversarial security & loophole regression suite', () => {
       }
     }
   });
+
+  it('preserves LLM reply on nullable goal_label or partial patch and matches stretched greetings offline', () => {
+    const withNullGoal = normalizeSessionChatResponse(
+      {
+        reply: 'Let us take 15 calm minutes.',
+        session_patch: {
+          energy_level: 'low',
+          sprint_minutes: 15,
+          goal_label: null,
+          micro_steps: ['Open your document'],
+        },
+      },
+      'gemini',
+    );
+    expect(withNullGoal).not.toBeNull();
+    expect(withNullGoal!.source).toBe('gemini');
+    expect(withNullGoal!.session_patch?.sprint_minutes).toBe(15);
+
+    const withEmptySteps = normalizeSessionChatResponse(
+      {
+        reply: 'Hey! Just chilling is totally fine too.',
+        session_patch: {
+          energy_level: 'medium',
+          sprint_minutes: 25,
+          micro_steps: [],
+        },
+      },
+      'gemini',
+    );
+    expect(withEmptySteps).not.toBeNull();
+    expect(withEmptySteps!.reply).toBe('Hey! Just chilling is totally fine too.');
+    expect(withEmptySteps!.session_patch).toBeUndefined();
+
+    const stretchedGreeting = buildDeterministicSessionReply('hiii');
+    expect(stretchedGreeting.source).toBe('fallback');
+    expect(stretchedGreeting.session_patch).toBeUndefined();
+    expect(stretchedGreeting.reply.toLowerCase()).toMatch(/hey|hi/);
+  });
 });

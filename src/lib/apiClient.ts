@@ -19,7 +19,7 @@ export async function requestNoriSession(params: {
   }
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 9000);
+  const timer = setTimeout(() => controller.abort(), 14000);
 
   try {
     const response = await fetch('/api/session-chat', {
