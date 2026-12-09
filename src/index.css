@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --nori-bg: #FAF8F5;
+    --nori-surface: #FFFFFF;
+    --nori-sage: #7C9A82;
+    --nori-sage-deep: #5E7D64;
+    --nori-peach: #E08E79;
+    --nori-ink: #2A2E2B;
+    --nori-muted: #666E68;
+  }
+
+  body {
+    background-color: #FAF8F5;
+    color: #2A2E2B;
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+}
+
+/* Soft custom scrollbar for chat and lists */
+.nori-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.nori-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.nori-scroll::-webkit-scrollbar-thumb {
+  background: rgba(124, 154, 130, 0.25);
+  border-radius: 9999px;
+}
+.nori-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(124, 154, 130, 0.45);
+}
