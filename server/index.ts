@@ -2,7 +2,7 @@ import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { handleSessionChat } from './sessionChatHandler.ts';
+import { handleSessionChat } from './sessionChatHandler.js';
 
 try {
   // Load .env in standalone Node mode when present (Node 20.12+)

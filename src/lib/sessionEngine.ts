@@ -4,7 +4,7 @@ import type {
   EnergyLevel,
   SessionChatResponse,
   SuggestedSwapPatch,
-} from '../types/nori.ts';
+} from '../types/nori.js';
 import {
   MAX_CAFFEINE_MG,
   MAX_MINUTES_AGO,
@@ -13,7 +13,7 @@ import {
   clampNumber,
   normalizeSessionPatch,
   sanitizePlainText,
-} from './validation.ts';
+} from './validation.js';
 
 interface DrinkMatch {
   type: CaffeineDrinkType;

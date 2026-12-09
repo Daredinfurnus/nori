@@ -1,10 +1,10 @@
-import { buildDeterministicSessionReply } from '../src/lib/sessionEngine.ts';
+import { buildDeterministicSessionReply } from '../src/lib/sessionEngine.js';
 import {
   SessionChatRequestSchema,
   neutralizePromptDelimiters,
   normalizeSessionChatResponse,
-} from '../src/lib/validation.ts';
-import type { SessionChatResponse } from '../src/types/nori.ts';
+} from '../src/lib/validation.js';
+import type { SessionChatResponse } from '../src/types/nori.js';
 
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX_IP_REQUESTS = 20;

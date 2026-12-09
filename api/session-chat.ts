@@ -1,4 +1,4 @@
-import { handleSessionChat } from '../server/sessionChatHandler.ts';
+import { handleSessionChat } from '../server/sessionChatHandler.js';
 
 interface VercelRequestLike {
   method?: string;

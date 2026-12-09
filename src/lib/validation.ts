@@ -5,7 +5,7 @@ import type {
   EnergyLevel,
   SessionChatResponse,
   SessionPatch,
-} from '../types/nori.ts';
+} from '../types/nori.js';
 
 export const MAX_CHAT_MESSAGE_CHARS = 600;
 export const MAX_MICRO_STEPS = 5;
