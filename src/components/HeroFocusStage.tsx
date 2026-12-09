@@ -15,6 +15,7 @@ import {
   Coffee,
   Maximize2,
   Minimize2,
+  Check,
 } from 'lucide-react';
 import { STUDY_SCENES, getSceneForSound } from '../lib/scenes.ts';
 import { clampNumber } from '../lib/validation.ts';
@@ -216,6 +217,48 @@ export function HeroFocusStage({
             {mode === 'reward' && rewardLabel ? rewardLabel : scene.ambientPrompt}
           </span>
         </div>
+
+        {/* Zen Mode: Smoothly Animated Top Goal & Current Step Heading */}
+        {zenMode && (
+          <div
+            key={nextStep?.id ?? 'zen-goal-only'}
+            className="nori-zen-rise mt-2 text-center max-w-2xl px-4 space-y-1"
+          >
+            <p
+              className={`text-[11px] uppercase tracking-[0.16em] font-semibold ${
+                isDark ? 'text-[#FAF8F5]/60' : 'text-[#5C655E]'
+              }`}
+            >
+              {goal}
+            </p>
+            <div className="inline-flex items-center justify-center gap-2">
+              <h2
+                className={`text-base sm:text-lg font-medium tracking-tight ${
+                  isDark
+                    ? 'text-[#FAF8F5] drop-shadow-[0_2px_10px_rgba(0,0,0,0.4)]'
+                    : 'text-[#2A2E2B]'
+                }`}
+              >
+                {nextStep ? nextStep.text : 'Focus deeply—take one calm breath'}
+              </h2>
+              {nextStep && (
+                <button
+                  type="button"
+                  onClick={() => onCrushStep(nextStep.id)}
+                  title="Mark step done"
+                  aria-label="Mark current step done"
+                  className={`nori-btn-spring w-6 h-6 rounded-full border inline-flex items-center justify-center cursor-pointer shrink-0 ${
+                    isDark
+                      ? 'border-white/25 bg-white/10 hover:bg-[#7C9A82] hover:border-[#7C9A82] text-[#FAF8F5]'
+                      : 'border-[#7C9A82]/35 bg-white/75 hover:bg-[#7C9A82] hover:text-white text-[#46634B]'
+                  }`}
+                >
+                  <Check className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Center Editorial Countdown & Active Nudge */}
@@ -489,55 +532,57 @@ export function HeroFocusStage({
           )}
         </div>
 
-        {/* Serene Goal + Next Tiny Step Pill */}
-        <div
-          className={`max-w-xl w-full rounded-2xl px-4 py-2.5 backdrop-blur-md border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-left ${
-            isDark
-              ? 'bg-black/35 border-white/15 text-[#FAF8F5]'
-              : 'bg-white/80 border-[#7C9A82]/20 text-[#2A2E2B]'
-          }`}
-        >
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-1.5 text-[11px] opacity-75">
-              <span className="truncate max-w-[200px] font-medium">{goal}</span>
-              <span>·</span>
-              {(['low', 'medium', 'high'] as EnergyLevel[]).map((lvl) => (
-                <button
-                  key={lvl}
-                  type="button"
-                  onClick={() => onChangeEnergy(lvl)}
-                  className={`px-1.5 py-0.5 rounded-md text-[10px] font-semibold capitalize transition cursor-pointer ${
-                    energyLevel === lvl
-                      ? isDark
-                        ? 'bg-white/25 text-white'
-                        : 'bg-[#7C9A82]/20 text-[#3B5640]'
-                      : 'opacity-65 hover:opacity-100'
-                  }`}
-                >
-                  {lvl}
-                </button>
-              ))}
+        {/* Serene Goal + Next Tiny Step Pill (shown outside Zen Mode) */}
+        {!zenMode && (
+          <div
+            className={`max-w-xl w-full rounded-2xl px-4 py-2.5 backdrop-blur-md border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-left ${
+              isDark
+                ? 'bg-black/35 border-white/15 text-[#FAF8F5]'
+                : 'bg-white/80 border-[#7C9A82]/20 text-[#2A2E2B]'
+            }`}
+          >
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-1.5 text-[11px] opacity-75">
+                <span className="truncate max-w-[200px] font-medium">{goal}</span>
+                <span>·</span>
+                {(['low', 'medium', 'high'] as EnergyLevel[]).map((lvl) => (
+                  <button
+                    key={lvl}
+                    type="button"
+                    onClick={() => onChangeEnergy(lvl)}
+                    className={`px-1.5 py-0.5 rounded-md text-[10px] font-semibold capitalize transition cursor-pointer ${
+                      energyLevel === lvl
+                        ? isDark
+                          ? 'bg-white/25 text-white'
+                          : 'bg-[#7C9A82]/20 text-[#3B5640]'
+                        : 'opacity-65 hover:opacity-100'
+                    }`}
+                  >
+                    {lvl}
+                  </button>
+                ))}
+              </div>
+              <p className="text-xs sm:text-sm font-medium mt-0.5 truncate">
+                {nextStep ? nextStep.text : 'All tiny steps done—scroll down to add more'}
+              </p>
             </div>
-            <p className="text-xs sm:text-sm font-medium mt-0.5 truncate">
-              {nextStep ? nextStep.text : 'All tiny steps done—scroll down to add more'}
-            </p>
-          </div>
 
-          {nextStep && (
-            <button
-              type="button"
-              onClick={() => onCrushStep(nextStep.id)}
-              className={`group inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold nori-btn-spring cursor-pointer shrink-0 ${
-                isDark
-                  ? 'bg-[#7C9A82] hover:bg-[#6A8870] text-white'
-                  : 'bg-[#7C9A82] hover:bg-[#6A8870] text-white'
-              }`}
-            >
-              <span>Crushed it</span>
-              <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-            </button>
-          )}
-        </div>
+            {nextStep && (
+              <button
+                type="button"
+                onClick={() => onCrushStep(nextStep.id)}
+                className={`group inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold nori-btn-spring cursor-pointer shrink-0 ${
+                  isDark
+                    ? 'bg-[#7C9A82] hover:bg-[#6A8870] text-white'
+                    : 'bg-[#7C9A82] hover:bg-[#6A8870] text-white'
+                }`}
+              >
+                <span>Crushed it</span>
+                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Bottom Floating Scene & Sound Bar (Changing sound changes background too!) */}
