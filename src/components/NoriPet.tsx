@@ -30,21 +30,21 @@ type PetMood = 'idle' | 'walk' | 'happy' | 'thinking' | 'focus' | 'picked';
 
 const PET_QUIPS = [
   'boing~',
-  'squish!',
-  'one tiny step~',
-  'you got this!',
-  'mochi power ✨',
-  'stay cozy~',
+  'nori power ✨',
+  'rice ball roll~',
+  'one tiny step!',
+  'you got this~',
+  'stay cozy!',
   'hydrate check 💧',
 ];
 
-const PICKED_QUIPS = ['wheee~', 'picked up!', 'softly pls~', 'where to? ✨'];
+const PICKED_QUIPS = ['wheee~', 'picked up!', 'softly pls~', 'where to? 🍙'];
 const LANDED_QUIPS = ['cozy spot! ✨', 'nice view~', 'settled in!', 'plop~'];
 
 const SIGNAL_MESSAGES: Record<PetReactionKind, { mood: PetMood; bubble: string }> = {
   chat_reply: { mood: 'happy', bubble: 'ooh, got it!' },
   step_win: { mood: 'happy', bubble: 'crushed it! ✨' },
-  sprint_start: { mood: 'focus', bubble: 'headband on!' },
+  sprint_start: { mood: 'focus', bubble: 'deep focus 🍙' },
   sprint_done: { mood: 'happy', bubble: 'yay!! proud of u' },
   sip: { mood: 'happy', bubble: 'sip logged ☕' },
   swap: { mood: 'idle', bubble: 'nice reset~ 🌿' },
@@ -365,15 +365,15 @@ export function NoriPet({
           </span>
         )}
 
-        {/* Pickable & Interactive Mochi Pet */}
+        {/* Pickable & Interactive Nori Onigiri Pet */}
         <button
           type="button"
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={finishDrag}
           onPointerCancel={finishDrag}
-          aria-label="Mochi the Nori study pet — click to pet or drag anywhere on screen"
-          title="Mochi · tap or drag anywhere!"
+          aria-label="Nori the onigiri pet — click to pet or drag anywhere on screen"
+          title="Nori · tap or drag anywhere!"
           style={{ touchAction: 'none' }}
           className={`group relative w-16 h-16 flex items-end justify-center focus:outline-none ${
             isDragging ? 'cursor-grabbing' : 'cursor-grab'
@@ -399,164 +399,117 @@ export function NoriPet({
               className="w-15 h-14 drop-shadow-[0_4px_10px_rgba(0,0,0,0.22)]"
               aria-hidden="true"
             >
-              {/* Tied Study Headband Ribbon Tails */}
-              <g className="nori-pet-leaf">
-                <path
-                  d="M49 23 L61 15 L63 22 L51 26 Z"
-                  fill="#FFFDFB"
-                  stroke="#B87A9A"
-                  strokeWidth="1.9"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M50 26 L63 27 L61 33 L49 29 Z"
-                  fill="#FFFDFB"
-                  stroke="#B87A9A"
-                  strokeWidth="1.9"
-                  strokeLinejoin="round"
-                />
-              </g>
-
-              {/* Soft Squishy Sakura-Pink Mochi Body */}
+              {/* Soft Outer Sticker Halo */}
               <path
-                d="M12 37 C12 21, 21 15, 33 15 C45 15, 54 21, 54 37 C54 48, 46 53, 33 53 C20 53, 12 48, 12 37 Z"
-                fill="#FFD8E6"
-                stroke="#B87A9A"
-                strokeWidth="2.1"
+                d="M34 5.5 C46.5 5.5, 58.5 26, 60 42.5 C61 54.5, 50.5 59, 34 59 C17.5 59, 7 54.5, 8 42.5 C9.5 26, 21.5 5.5, 34 5.5 Z"
+                fill="#FFFFFF"
+                opacity="0.92"
               />
 
-              {/* Subtle Top Highlight */}
-              <ellipse cx="26" cy="20.5" rx="7" ry="2.3" fill="#FFF5F8" opacity="0.7" />
-
-              {/* White Focus Headband */}
+              {/* Plump Triangular Onigiri Rice Body */}
               <path
-                d="M13 28.5 C21 20.5, 45 20.5, 53 28.5 L53.5 32.5 C44 26.8, 22 26.8, 12.5 32.5 Z"
-                fill="#FFFDFB"
-                stroke="#B87A9A"
-                strokeWidth="1.9"
+                d="M34 8 C45 8, 56 27, 57.5 42 C58.5 52.5, 48.5 56.5, 34 56.5 C19.5 56.5, 9.5 52.5, 10.5 42 C12 27, 23 8, 34 8 Z"
+                fill="#FFFFFF"
+                stroke="#181A1C"
+                strokeWidth="2.8"
                 strokeLinejoin="round"
               />
-              {/* Headband Sun Dot */}
-              <circle
-                cx="33"
-                cy="25"
-                r="3.2"
-                fill={effectiveMood === 'focus' ? '#E05A47' : '#EA6B56'}
+
+              {/* Subtle Soft-Gray Inner Crescent Shading on Right Side */}
+              <path
+                d="M36 10.2 C44.5 11.5, 53.5 28, 54.8 41.5 C55.6 49.5, 49.2 53.6, 40.5 54.3 C47 51.8, 51.2 46.8, 50.5 40 C49 27.5, 42.5 13.8, 36 10.2 Z"
+                fill="#E3E6EA"
               />
 
-              {/* Hatched Cute Blush Marks */}
-              <g stroke="#D98BA8" strokeWidth="1.5" strokeLinecap="round" opacity="0.85">
-                <line x1="17" y1="44.5" x2="18.8" y2="41.8" />
-                <line x1="19.5" y1="45" x2="21.3" y2="42.3" />
-                <line x1="22" y1="45" x2="23.8" y2="42.3" />
-                <line x1="42.2" y1="42.3" x2="44" y2="45" />
-                <line x1="44.7" y1="42.3" x2="46.5" y2="45" />
-                <line x1="47.2" y1="41.8" x2="49" y2="44.5" />
+              {/* Shiny Black Nori Seaweed Wrap at Bottom Center */}
+              <rect
+                x="20.5"
+                y="37.5"
+                width="27"
+                height="18.8"
+                rx="7.5"
+                fill="#1D1F22"
+                stroke="#111214"
+                strokeWidth="1.5"
+              />
+              {/* Glossy Nori Highlight */}
+              <path
+                d="M24.2 41.5 C23 44.5, 23 48.5, 24.2 51.5"
+                fill="none"
+                stroke="#5A5E64"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+              />
+              <circle cx="24.2" cy="39.5" r="1.1" fill="#5A5E64" />
+
+              {/* Cute Double Pink Diagonal Cheek Marks */}
+              <g stroke="#F06A78" strokeWidth="1.9" strokeLinecap="round">
+                <line x1="15.5" y1="36.2" x2="16.5" y2="33.4" />
+                <line x1="18.2" y1="36.5" x2="19.2" y2="33.7" />
+                <line x1="48.8" y1="36.5" x2="49.8" y2="33.7" />
+                <line x1="51.5" y1="36.2" x2="52.5" y2="33.4" />
               </g>
 
-              {/* Big Kawaii Glossy Eyes by Mood */}
+              {/* Expressive Face Above Nori Wrap */}
               {blinking ? (
                 <>
                   <path
-                    d="M20.5 38 Q24 41 27.5 38"
+                    d="M22.5 29.5 Q25 31.8 27.5 29.5"
                     fill="none"
-                    stroke="#3C2924"
-                    strokeWidth="2.1"
+                    stroke="#181A1C"
+                    strokeWidth="2.2"
                     strokeLinecap="round"
                   />
                   <path
-                    d="M38.5 38 Q42 41 45.5 38"
+                    d="M40.5 29.5 Q43 31.8 45.5 29.5"
                     fill="none"
-                    stroke="#3C2924"
-                    strokeWidth="2.1"
+                    stroke="#181A1C"
+                    strokeWidth="2.2"
                     strokeLinecap="round"
                   />
                 </>
-              ) : effectiveMood === 'picked' ? (
+              ) : effectiveMood === 'thinking' ? (
                 <>
-                  {/* Cute (> <) squished eyes when picked up */}
-                  <path
-                    d="M21 35 L26 37.5 L21 40"
-                    fill="none"
-                    stroke="#3C2924"
-                    strokeWidth="2.1"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d="M45 35 L40 37.5 L45 40"
-                    fill="none"
-                    stroke="#3C2924"
-                    strokeWidth="2.1"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </>
-              ) : effectiveMood === 'happy' ? (
-                <>
-                  <path
-                    d="M20.5 39.5 Q24 34.5 27.5 39.5"
-                    fill="none"
-                    stroke="#3C2924"
-                    strokeWidth="2.3"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d="M38.5 39.5 Q42 34.5 45.5 39.5"
-                    fill="none"
-                    stroke="#3C2924"
-                    strokeWidth="2.3"
-                    strokeLinecap="round"
-                  />
+                  <circle cx="25" cy="29" r="2.5" fill="#181A1C" />
+                  <circle cx="43" cy="29" r="2.5" fill="#181A1C" />
+                  <circle cx="25.9" cy="28" r="0.9" fill="#FFFFFF" />
+                  <circle cx="43.9" cy="28" r="0.9" fill="#FFFFFF" />
                 </>
               ) : (
                 <>
-                  <ellipse cx="24" cy="37.5" rx="4.1" ry="4.7" fill="#3C2924" />
-                  <circle cx="22.7" cy="35.6" r="1.6" fill="#FFFFFF" />
-                  <circle cx="25.6" cy="39.4" r="0.9" fill="#FFFFFF" />
-                  <ellipse cx="42" cy="37.5" rx="4.1" ry="4.7" fill="#3C2924" />
-                  <circle cx="40.7" cy="35.6" r="1.6" fill="#FFFFFF" />
-                  <circle cx="43.6" cy="39.4" r="0.9" fill="#FFFFFF" />
+                  {/* Iconic (> <) Kawaii Onigiri Eyes */}
+                  <path
+                    d="M21.5 26 L27.5 29 L21.5 32"
+                    fill="none"
+                    stroke="#181A1C"
+                    strokeWidth="2.3"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M46.5 26 L40.5 29 L46.5 32"
+                    fill="none"
+                    stroke="#181A1C"
+                    strokeWidth="2.3"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
                   {effectiveMood === 'focus' && (
-                    <>
-                      <circle
-                        cx="24"
-                        cy="37.5"
-                        r="6.2"
-                        fill="none"
-                        stroke="#7C9A82"
-                        strokeWidth="1.4"
-                      />
-                      <circle
-                        cx="42"
-                        cy="37.5"
-                        r="6.2"
-                        fill="none"
-                        stroke="#7C9A82"
-                        strokeWidth="1.4"
-                      />
-                      <line
-                        x1="30.2"
-                        y1="37.5"
-                        x2="35.8"
-                        y2="37.5"
-                        stroke="#7C9A82"
-                        strokeWidth="1.4"
-                      />
-                    </>
+                    <circle cx="53.5" cy="18.5" r="2.6" fill="#7C9A82" />
                   )}
                 </>
               )}
 
-              {/* Cute Tiny Mochi Mouth */}
-              {effectiveMood === 'thinking' || effectiveMood === 'picked' ? (
-                <circle cx="33" cy="42.2" r="1.7" fill="#B87A9A" />
+              {/* Cute Tiny 'w' or 'o' Mouth */}
+              {effectiveMood === 'thinking' ? (
+                <circle cx="34" cy="31.5" r="1.5" fill="#181A1C" />
               ) : (
                 <path
-                  d="M31 41 L35 41 L33 43.8 Z"
-                  fill="#D687A8"
-                  stroke="#B87A9A"
-                  strokeWidth="1"
+                  d="M31.2 29.8 Q32.6 32.2 34 30.2 Q35.4 32.2 36.8 29.8"
+                  fill="none"
+                  stroke="#181A1C"
+                  strokeWidth="2"
+                  strokeLinecap="round"
                   strokeLinejoin="round"
                 />
               )}

@@ -109,6 +109,7 @@ export function App() {
   const [isRunning, setIsRunning] = useState(false);
   const [completionBanner, setCompletionBanner] = useState<ChimeKind | 'reward_done' | null>(null);
   const [isMuted, setIsMuted] = useState(false);
+  const [zenMode, setZenMode] = useState(false);
   const [petSignal, setPetSignal] = useState<PetSignal | null>(null);
   const completedRunRef = useRef(false);
   const endTimeMsRef = useRef<number | null>(null);
@@ -768,6 +769,40 @@ export function App() {
     });
   }, [workspace.ambientVolume]);
 
+  const handleToggleZenMode = useCallback(() => {
+    setZenMode((prev) => {
+      const nextZen = !prev;
+      if (typeof document !== 'undefined') {
+        if (nextZen && !document.fullscreenElement) {
+          void document.documentElement.requestFullscreen?.().catch(() => {});
+        } else if (!nextZen && document.fullscreenElement) {
+          void document.exitFullscreen?.().catch(() => {});
+        }
+      }
+      return nextZen;
+    });
+  }, []);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const onFullscreenChange = () => {
+      if (!document.fullscreenElement) {
+        setZenMode(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && zenMode) {
+        setZenMode(false);
+      }
+    };
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('fullscreenchange', onFullscreenChange);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [zenMode]);
+
   const handleSendCheers = useCallback((mateId: string) => {
     if (cheeredMateIdsRef.current.has(mateId)) return;
     cheeredMateIdsRef.current.add(mateId);
@@ -868,16 +903,22 @@ export function App() {
     >
       <SceneBackdrop activeSound={workspace.ambientSound} />
 
-      <HeaderBar
-        profile={workspace.profile}
-        momentum={workspace.momentum}
-        summaryText={summaryText}
-        isDarkScene={activeScene.isDarkScene}
-        onUpdateProfile={handleUpdateProfile}
-        onResetWorkspace={handleResetWorkspace}
-      />
+      {!zenMode && (
+        <HeaderBar
+          profile={workspace.profile}
+          momentum={workspace.momentum}
+          summaryText={summaryText}
+          isDarkScene={activeScene.isDarkScene}
+          onUpdateProfile={handleUpdateProfile}
+          onResetWorkspace={handleResetWorkspace}
+        />
+      )}
 
-      <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pb-8 space-y-6">
+      <main
+        className={`relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 ${
+          zenMode ? 'pb-2' : 'pb-8 space-y-6'
+        }`}
+      >
         {/* Atmospheric Hero Focus Stage & Bottom Scene Switcher */}
         <HeroFocusStage
           mode={timerMode}
@@ -890,6 +931,7 @@ export function App() {
           ambientSound={workspace.ambientSound}
           ambientVolume={workspace.ambientVolume}
           isMuted={isMuted}
+          zenMode={zenMode}
           completionBanner={completionBanner}
           goal={workspace.goal}
           energyLevel={workspace.energyLevel}
@@ -902,6 +944,7 @@ export function App() {
           onChangeSound={handleChangeSound}
           onChangeVolume={handleChangeVolume}
           onToggleMute={handleToggleMute}
+          onToggleZenMode={handleToggleZenMode}
           onCrushStep={handleCrushStep}
           onChangeEnergy={handleChangeEnergy}
           onOpenSwapDrawer={() => setSwapDrawerOpen(true)}
@@ -913,12 +956,13 @@ export function App() {
           }
         />
 
-        {/* Workspace Tools Dock (frosted glass over atmospheric background) */}
-        <div
-          ref={toolsRef}
-          data-scene-theme={activeScene.isDarkScene ? 'dark' : 'light'}
-          className="nori-glass-dock rounded-3xl p-3.5 sm:p-5 space-y-4 transition-all duration-500"
-        >
+        {/* Workspace Tools Dock (hidden in Deep Zen Mode so only essentials stay visible) */}
+        {!zenMode && (
+          <div
+            ref={toolsRef}
+            data-scene-theme={activeScene.isDarkScene ? 'dark' : 'light'}
+            className="nori-glass-dock rounded-3xl p-3.5 sm:p-5 space-y-4 transition-all duration-500"
+          >
           {/* Full Micro-Step Queue & Energy Strip */}
           <NudgeStrip
             energyLevel={workspace.energyLevel}
@@ -994,7 +1038,8 @@ export function App() {
               />
             </div>
           </div>
-        </div>
+          </div>
+        )}
       </main>
 
       <DopamineSwapDrawer
@@ -1006,13 +1051,15 @@ export function App() {
         onDoSwap={handleDoSwap}
       />
 
-      <footer
-        className={`relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 py-3 pb-14 text-center text-xs ${
-          activeScene.isDarkScene ? 'text-[#FAF8F5]/70' : 'text-[#666E68]'
-        }`}
-      >
-        Nori keeps your notes &amp; session history private in your browser by default. Take one tiny step at a time.
-      </footer>
+      {!zenMode && (
+        <footer
+          className={`relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 py-3 pb-14 text-center text-xs ${
+            activeScene.isDarkScene ? 'text-[#FAF8F5]/70' : 'text-[#666E68]'
+          }`}
+        >
+          Nori keeps your notes &amp; session history private in your browser by default. Take one tiny step at a time.
+        </footer>
+      )}
 
       <NoriPet
         isDarkScene={activeScene.isDarkScene}

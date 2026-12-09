@@ -13,6 +13,8 @@ import {
   X,
   ChevronDown,
   Coffee,
+  Maximize2,
+  Minimize2,
 } from 'lucide-react';
 import { STUDY_SCENES, getSceneForSound } from '../lib/scenes.ts';
 import { clampNumber } from '../lib/validation.ts';
@@ -35,6 +37,7 @@ interface HeroFocusStageProps {
   ambientSound: AmbientSoundType;
   ambientVolume: number;
   isMuted: boolean;
+  zenMode: boolean;
   completionBanner: ChimeKind | 'reward_done' | null;
   goal: string;
   energyLevel: EnergyLevel;
@@ -47,6 +50,7 @@ interface HeroFocusStageProps {
   onChangeSound: (sound: AmbientSoundType) => void;
   onChangeVolume: (vol: number) => void;
   onToggleMute: () => void;
+  onToggleZenMode: () => void;
   onCrushStep: (stepId: string) => void;
   onChangeEnergy: (level: EnergyLevel) => void;
   onOpenSwapDrawer: () => void;
@@ -74,6 +78,7 @@ export function HeroFocusStage({
   ambientSound,
   ambientVolume,
   isMuted,
+  zenMode,
   completionBanner,
   goal,
   energyLevel,
@@ -86,6 +91,7 @@ export function HeroFocusStage({
   onChangeSound,
   onChangeVolume,
   onToggleMute,
+  onToggleZenMode,
   onCrushStep,
   onChangeEnergy,
   onOpenSwapDrawer,
@@ -117,9 +123,40 @@ export function HeroFocusStage({
   const durationPresets = mode === 'focus' ? [15, 25, 45, 60] : [5, 10, 15];
 
   return (
-    <section className="relative min-h-[calc(100vh-76px)] flex flex-col justify-between py-4 sm:py-6">
-      {/* Top Centered Mode & Scene Ambient Line */}
-      <div className="flex flex-col items-center gap-2.5">
+    <section
+      className={`relative flex flex-col justify-between transition-all duration-500 ${
+        zenMode ? 'min-h-screen py-6 sm:py-8' : 'min-h-[calc(100vh-76px)] py-4 sm:py-6'
+      }`}
+    >
+      {/* Top Bar: Exit Zen pill (in Zen Mode) + Centered Mode & Scene Ambient Line */}
+      <div className="relative flex flex-col items-center gap-2.5">
+        {zenMode && (
+          <div className="w-full flex items-center justify-between gap-2 mb-1 nori-animate-pop">
+            <span
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium backdrop-blur-md border ${
+                isDark
+                  ? 'bg-black/40 border-white/15 text-[#FAF8F5]/85'
+                  : 'bg-white/80 border-[#7C9A82]/20 text-[#2A2E2B]'
+              }`}
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-[#7C9A82]" />
+              Deep Zen Mode
+            </span>
+            <button
+              type="button"
+              onClick={onToggleZenMode}
+              className={`nori-btn-spring inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold backdrop-blur-md border cursor-pointer ${
+                isDark
+                  ? 'bg-black/45 border-white/20 text-[#FAF8F5] hover:bg-white/15'
+                  : 'bg-white/85 border-[#7C9A82]/25 text-[#2A2E2B] hover:border-[#7C9A82]'
+              }`}
+              title="Exit Deep Zen Mode (Esc)"
+            >
+              <Minimize2 className="w-3.5 h-3.5" />
+              <span>Exit Zen</span>
+            </button>
+          </div>
+        )}
         <div
           className={`inline-flex items-center gap-1 rounded-full p-1 backdrop-blur-md border transition-colors ${
             isDark
@@ -329,54 +366,56 @@ export function HeroFocusStage({
           />
         </div>
 
-        {/* Duration Preset Pills */}
-        <div className="flex flex-wrap items-center justify-center gap-1.5">
-          {durationPresets.map((mins) => {
-            const isActive = Math.round(totalSeconds / 60) === mins && mode !== 'reward';
-            return (
-              <button
-                key={mins}
-                type="button"
-                onClick={() => applyDraftMinutes(mins)}
-                className={`px-3 py-1 rounded-full text-[11px] font-semibold tracking-wide nori-btn-spring cursor-pointer backdrop-blur-md border ${
-                  isActive
-                    ? isDark
-                      ? 'bg-white/25 border-white/40 text-white'
-                      : 'bg-[#7C9A82] border-[#7C9A82] text-white'
-                    : isDark
-                      ? 'bg-black/30 border-white/15 text-[#FAF8F5]/80 hover:bg-white/15'
-                      : 'bg-white/75 border-[#7C9A82]/20 text-[#4A524C] hover:border-[#7C9A82]'
-                }`}
-              >
-                {mins} MIN
-              </button>
-            );
-          })}
-          <button
-            type="button"
-            onClick={onAddFiveMinutes}
-            title="Add 5 minutes"
-            className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition cursor-pointer backdrop-blur-md border ${
-              isDark
-                ? 'bg-black/30 border-white/15 text-[#FAF8F5]/80 hover:bg-white/15'
-                : 'bg-white/75 border-[#7C9A82]/20 text-[#4A524C] hover:border-[#7C9A82]'
-            }`}
-          >
-            +5m
-          </button>
-          <button
-            type="button"
-            onClick={openTimeEditor}
-            title="Custom minutes"
-            className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition cursor-pointer backdrop-blur-md border ${
-              isDark
-                ? 'bg-black/30 border-white/15 text-[#FAF8F5]/80 hover:bg-white/15'
-                : 'bg-white/75 border-[#7C9A82]/20 text-[#4A524C] hover:border-[#7C9A82]'
-            }`}
-          >
-            <Plus className="w-3 h-3 inline" />
-          </button>
-        </div>
+        {/* Duration Preset Pills (hidden in Deep Zen for pure calm) */}
+        {!zenMode && (
+          <div className="flex flex-wrap items-center justify-center gap-1.5">
+            {durationPresets.map((mins) => {
+              const isActive = Math.round(totalSeconds / 60) === mins && mode !== 'reward';
+              return (
+                <button
+                  key={mins}
+                  type="button"
+                  onClick={() => applyDraftMinutes(mins)}
+                  className={`px-3 py-1 rounded-full text-[11px] font-semibold tracking-wide nori-btn-spring cursor-pointer backdrop-blur-md border ${
+                    isActive
+                      ? isDark
+                        ? 'bg-white/25 border-white/40 text-white'
+                        : 'bg-[#7C9A82] border-[#7C9A82] text-white'
+                      : isDark
+                        ? 'bg-black/30 border-white/15 text-[#FAF8F5]/80 hover:bg-white/15'
+                        : 'bg-white/75 border-[#7C9A82]/20 text-[#4A524C] hover:border-[#7C9A82]'
+                  }`}
+                >
+                  {mins} MIN
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              onClick={onAddFiveMinutes}
+              title="Add 5 minutes"
+              className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition cursor-pointer backdrop-blur-md border ${
+                isDark
+                  ? 'bg-black/30 border-white/15 text-[#FAF8F5]/80 hover:bg-white/15'
+                  : 'bg-white/75 border-[#7C9A82]/20 text-[#4A524C] hover:border-[#7C9A82]'
+              }`}
+            >
+              +5m
+            </button>
+            <button
+              type="button"
+              onClick={openTimeEditor}
+              title="Custom minutes"
+              className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition cursor-pointer backdrop-blur-md border ${
+                isDark
+                  ? 'bg-black/30 border-white/15 text-[#FAF8F5]/80 hover:bg-white/15'
+                  : 'bg-white/75 border-[#7C9A82]/20 text-[#4A524C] hover:border-[#7C9A82]'
+              }`}
+            >
+              <Plus className="w-3 h-3 inline" />
+            </button>
+          </div>
+        )}
 
         {/* Primary CTA Row */}
         <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
@@ -416,18 +455,48 @@ export function HeroFocusStage({
             <RotateCcw className="w-4 h-4" />
           </button>
 
+          {!zenMode && (
+            <button
+              type="button"
+              onClick={onOpenSwapDrawer}
+              title="Dopamine Swap & Drift Check-In"
+              className={`nori-hover-wiggle inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full backdrop-blur-md border text-xs font-semibold nori-btn-spring cursor-pointer ${
+                isDark
+                  ? 'bg-black/35 border-white/15 text-[#FAF8F5] hover:bg-white/15'
+                  : 'bg-white/80 border-[#E08E79]/35 text-[#8E3F2B] hover:bg-[#E08E79]/10'
+              }`}
+            >
+              <Shuffle className="w-3.5 h-3.5 text-[#E08E79]" />
+              Swap
+            </button>
+          )}
+
           <button
             type="button"
-            onClick={onOpenSwapDrawer}
-            title="Dopamine Swap & Drift Check-In"
-            className={`nori-hover-wiggle inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full backdrop-blur-md border text-xs font-semibold nori-btn-spring cursor-pointer ${
-              isDark
-                ? 'bg-black/35 border-white/15 text-[#FAF8F5] hover:bg-white/15'
-                : 'bg-white/80 border-[#E08E79]/35 text-[#8E3F2B] hover:bg-[#E08E79]/10'
+            onClick={onToggleZenMode}
+            aria-pressed={zenMode}
+            title={zenMode ? 'Exit Deep Zen Fullscreen' : 'Enter Deep Zen Fullscreen'}
+            className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full backdrop-blur-md border text-xs font-semibold nori-btn-spring cursor-pointer ${
+              zenMode
+                ? isDark
+                  ? 'bg-white/20 border-white/35 text-white'
+                  : 'bg-[#7C9A82]/20 border-[#7C9A82] text-[#3B5640]'
+                : isDark
+                  ? 'bg-black/35 border-white/15 text-[#FAF8F5] hover:bg-white/15'
+                  : 'bg-white/80 border-[#7C9A82]/25 text-[#2A2E2B] hover:border-[#7C9A82]'
             }`}
           >
-            <Shuffle className="w-3.5 h-3.5 text-[#E08E79]" />
-            Swap
+            {zenMode ? (
+              <>
+                <Minimize2 className="w-3.5 h-3.5" />
+                <span>Exit Zen</span>
+              </>
+            ) : (
+              <>
+                <Maximize2 className="w-3.5 h-3.5" />
+                <span>Deep Zen</span>
+              </>
+            )}
           </button>
         </div>
 
@@ -591,16 +660,18 @@ export function HeroFocusStage({
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={onScrollToTools}
-          className={`inline-flex items-center gap-1 text-[11px] font-medium opacity-75 hover:opacity-100 transition cursor-pointer ${
-            isDark ? 'text-[#FAF8F5]' : 'text-[#555D57]'
-          }`}
-        >
-          <span>AI Coach · Sip &amp; Sleep · Important Stuff</span>
-          <ChevronDown className="w-3.5 h-3.5" />
-        </button>
+        {!zenMode && (
+          <button
+            type="button"
+            onClick={onScrollToTools}
+            className={`inline-flex items-center gap-1 text-[11px] font-medium opacity-75 hover:opacity-100 transition cursor-pointer ${
+              isDark ? 'text-[#FAF8F5]' : 'text-[#555D57]'
+            }`}
+          >
+            <span>AI Coach · Sip &amp; Sleep · Important Stuff</span>
+            <ChevronDown className="w-3.5 h-3.5" />
+          </button>
+        )}
       </div>
     </section>
   );
