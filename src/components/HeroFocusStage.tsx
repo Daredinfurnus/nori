@@ -181,7 +181,7 @@ export function HeroFocusStage({
         {completionBanner !== null && (
           <div
             role="status"
-            className={`max-w-lg w-full rounded-2xl px-4 py-3 backdrop-blur-md border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-left ${
+            className={`nori-animate-pop max-w-lg w-full rounded-2xl px-4 py-3 backdrop-blur-md border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-left ${
               isDark
                 ? 'bg-black/55 border-white/20 text-[#FAF8F5]'
                 : 'bg-white/90 border-[#7C9A82]/30 text-[#2A2E2B] shadow-md'
@@ -238,10 +238,18 @@ export function HeroFocusStage({
             type="button"
             onClick={openTimeEditor}
             title="Click to edit duration"
-            className="group relative inline-flex items-center justify-center px-6 py-1 rounded-3xl cursor-pointer transition hover:scale-[1.01]"
+            className="group relative inline-flex items-center justify-center px-6 py-1 rounded-3xl cursor-pointer nori-btn-spring"
           >
+            {isRunning && (
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none absolute inset-x-4 inset-y-0 rounded-full blur-2xl nori-animate-breathe ${
+                  mode === 'focus' ? 'bg-[#7C9A82]/35' : 'bg-[#E08E79]/35'
+                }`}
+              />
+            )}
             <span
-              className={`text-7xl sm:text-8xl font-light tracking-tight tabular-nums select-none transition-colors ${
+              className={`relative text-7xl sm:text-8xl font-light tracking-tight tabular-nums select-none transition-colors ${
                 isDark ? 'text-[#FAF8F5] drop-shadow-[0_4px_24px_rgba(0,0,0,0.45)]' : 'text-[#2A2E2B]'
               }`}
               aria-live="polite"
@@ -249,7 +257,7 @@ export function HeroFocusStage({
               {formatMMSS(secondsLeft)}
             </span>
             <Pencil
-              className={`w-4 h-4 ml-2 opacity-0 group-hover:opacity-80 transition ${
+              className={`relative w-4 h-4 ml-2 opacity-0 group-hover:opacity-80 transition ${
                 isDark ? 'text-[#FAF8F5]' : 'text-[#5E7D64]'
               }`}
             />
@@ -260,7 +268,7 @@ export function HeroFocusStage({
               e.preventDefault();
               applyDraftMinutes(Number(draftMinutes));
             }}
-            className={`rounded-2xl p-3.5 backdrop-blur-md border space-y-2 ${
+            className={`nori-animate-pop rounded-2xl p-3.5 backdrop-blur-md border space-y-2 ${
               isDark
                 ? 'bg-black/55 border-white/20 text-[#FAF8F5]'
                 : 'bg-white/90 border-[#7C9A82]/30 text-[#2A2E2B] shadow-md'
@@ -325,7 +333,7 @@ export function HeroFocusStage({
                 key={mins}
                 type="button"
                 onClick={() => applyDraftMinutes(mins)}
-                className={`px-3 py-1 rounded-full text-[11px] font-semibold tracking-wide transition cursor-pointer backdrop-blur-md border ${
+                className={`px-3 py-1 rounded-full text-[11px] font-semibold tracking-wide nori-btn-spring cursor-pointer backdrop-blur-md border ${
                   isActive
                     ? isDark
                       ? 'bg-white/25 border-white/40 text-white'
@@ -370,7 +378,7 @@ export function HeroFocusStage({
           <button
             type="button"
             onClick={onStartPause}
-            className={`inline-flex items-center gap-2 px-7 py-3 rounded-full text-xs sm:text-sm font-semibold tracking-wider uppercase transition shadow-lg cursor-pointer ${
+            className={`inline-flex items-center gap-2 px-7 py-3 rounded-full text-xs sm:text-sm font-semibold tracking-wider uppercase nori-btn-spring shadow-lg cursor-pointer ${
               isDark
                 ? 'bg-[#FAF8F5] text-[#1A1D1B] hover:bg-white'
                 : mode === 'focus'
@@ -394,7 +402,7 @@ export function HeroFocusStage({
             onClick={onReset}
             aria-label="Reset timer"
             title="Reset timer"
-            className={`p-3 rounded-full backdrop-blur-md border transition cursor-pointer ${
+            className={`nori-hover-wiggle p-3 rounded-full backdrop-blur-md border nori-btn-spring cursor-pointer ${
               isDark
                 ? 'bg-black/35 border-white/15 text-[#FAF8F5] hover:bg-white/15'
                 : 'bg-white/80 border-[#7C9A82]/25 text-[#2A2E2B] hover:border-[#7C9A82]'
@@ -407,7 +415,7 @@ export function HeroFocusStage({
             type="button"
             onClick={onOpenSwapDrawer}
             title="Dopamine Swap & Drift Check-In"
-            className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full backdrop-blur-md border text-xs font-semibold transition cursor-pointer ${
+            className={`nori-hover-wiggle inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full backdrop-blur-md border text-xs font-semibold nori-btn-spring cursor-pointer ${
               isDark
                 ? 'bg-black/35 border-white/15 text-[#FAF8F5] hover:bg-white/15'
                 : 'bg-white/80 border-[#E08E79]/35 text-[#8E3F2B] hover:bg-[#E08E79]/10'
@@ -456,14 +464,14 @@ export function HeroFocusStage({
             <button
               type="button"
               onClick={() => onCrushStep(nextStep.id)}
-              className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer shrink-0 ${
+              className={`group inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold nori-btn-spring cursor-pointer shrink-0 ${
                 isDark
                   ? 'bg-[#7C9A82] hover:bg-[#6A8870] text-white'
                   : 'bg-[#7C9A82] hover:bg-[#6A8870] text-white'
               }`}
             >
               <span>Crushed it</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
             </button>
           )}
         </div>
@@ -474,7 +482,7 @@ export function HeroFocusStage({
         {/* Optional Quick Dopamine Sparks Popover */}
         {showSparks && (
           <div
-            className={`rounded-2xl px-3 py-2 backdrop-blur-md border flex flex-wrap items-center justify-center gap-1.5 ${
+            className={`nori-animate-pop rounded-2xl px-3 py-2 backdrop-blur-md border flex flex-wrap items-center justify-center gap-1.5 ${
               isDark
                 ? 'bg-black/60 border-white/20 text-[#FAF8F5]'
                 : 'bg-white/90 border-[#7C9A82]/25 text-[#2A2E2B] shadow-md'
@@ -485,7 +493,7 @@ export function HeroFocusStage({
                 key={fx.id}
                 type="button"
                 onClick={() => playDopamineSound(fx.id, ambientVolume || 0.35)}
-                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold transition cursor-pointer ${
+                className={`nori-hover-wiggle nori-btn-spring inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer ${
                   isDark
                     ? 'bg-white/12 hover:bg-[#E08E79]/40 text-[#FAF8F5]'
                     : 'bg-[#FAF8F5] hover:bg-[#E08E79]/15 text-[#2A2E2B]'
@@ -515,7 +523,7 @@ export function HeroFocusStage({
                 type="button"
                 title={`${item.placeName} · ${item.soundLabel}`}
                 onClick={() => onChangeSound(item.sound)}
-                className={`px-3 py-1.5 rounded-full text-xs font-medium transition cursor-pointer ${
+                className={`px-3 py-1.5 rounded-full text-xs font-medium nori-btn-spring cursor-pointer ${
                   active
                     ? isDark
                       ? 'bg-white/22 text-white shadow-xs'

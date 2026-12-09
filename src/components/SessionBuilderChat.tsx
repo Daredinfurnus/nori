@@ -360,7 +360,7 @@ export function SessionBuilderChat({
     <section className="nori-glass-card rounded-2xl flex flex-col overflow-hidden">
       <div className="px-4 py-3 border-b border-[var(--nori-border)] flex items-center justify-between gap-2.5">
         <div className="flex items-center gap-2.5">
-          <div className="w-7 h-7 rounded-xl bg-[#7C9A82]/20 text-[var(--nori-sage-ink)] flex items-center justify-center">
+          <div className="nori-hover-wiggle w-7 h-7 rounded-xl bg-[#7C9A82]/20 text-[var(--nori-sage-ink)] flex items-center justify-center">
             <Sparkles className="w-4 h-4" />
           </div>
           <div>
@@ -379,7 +379,7 @@ export function SessionBuilderChat({
             key={idx}
             type="button"
             onClick={() => setInput(sample)}
-            className="text-left text-[11px] px-2.5 py-1 rounded-xl nori-glass-inset hover:border-[#7C9A82]/60 text-[var(--nori-muted)] transition cursor-pointer line-clamp-1 max-w-full"
+            className="nori-btn-spring text-left text-[11px] px-2.5 py-1 rounded-xl nori-glass-inset hover:border-[#7C9A82]/60 text-[var(--nori-muted)] cursor-pointer line-clamp-1 max-w-full"
             title={sample}
           >
             {idx === 0 ? 'Exhausted + lab report + chai + 11:30 PM' : idx === 1 ? 'Steady 25m notes + matcha' : 'Locked in 45m coding'}
@@ -395,7 +395,7 @@ export function SessionBuilderChat({
         {messages.map((msg) => (
           <div
             key={msg.id}
-            className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}
+            className={`nori-animate-pop flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}
           >
             <div
               className={`max-w-[92%] sm:max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
@@ -434,9 +434,14 @@ export function SessionBuilderChat({
         ))}
 
         {isLoading && (
-          <div className="flex items-start">
-            <div className="rounded-2xl rounded-bl-md px-4 py-2.5 nori-glass-inset text-xs text-[var(--nori-muted)]">
-              Nori is shaping a gentle plan for you...
+          <div className="flex items-start nori-animate-pop">
+            <div className="rounded-2xl rounded-bl-md px-4 py-2.5 nori-glass-inset text-xs text-[var(--nori-muted)] inline-flex items-center gap-2">
+              <span>Nori is thinking</span>
+              <span className="inline-flex items-center gap-1" aria-hidden="true">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#7C9A82] nori-typing-dot" style={{ animationDelay: '0ms' }} />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#7C9A82] nori-typing-dot" style={{ animationDelay: '150ms' }} />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#E08E79] nori-typing-dot" style={{ animationDelay: '300ms' }} />
+              </span>
             </div>
           </div>
         )}
@@ -466,7 +471,7 @@ export function SessionBuilderChat({
             type="submit"
             disabled={!input.trim() || isLoading}
             aria-label="Send message to Nori"
-            className="h-9 px-3.5 rounded-xl bg-[#7C9A82] hover:bg-[#6A8870] disabled:opacity-45 disabled:cursor-not-allowed text-white font-semibold text-xs sm:text-sm inline-flex items-center gap-1.5 transition cursor-pointer shrink-0"
+            className="nori-btn-spring h-9 px-3.5 rounded-xl bg-[#7C9A82] hover:bg-[#6A8870] disabled:opacity-45 disabled:cursor-not-allowed text-white font-semibold text-xs sm:text-sm inline-flex items-center gap-1.5 cursor-pointer shrink-0"
           >
             <Send className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Send</span>

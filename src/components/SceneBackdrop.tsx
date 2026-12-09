@@ -23,7 +23,7 @@ export function SceneBackdrop({ activeSound }: SceneBackdropProps) {
             src={scene.imagePath ?? undefined}
             alt=""
             className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-out ${
-              isCurrent ? 'opacity-100 scale-100' : 'opacity-0 scale-105'
+              isCurrent ? 'opacity-100 nori-animate-ken-burns' : 'opacity-0 scale-105'
             }`}
           />
         );

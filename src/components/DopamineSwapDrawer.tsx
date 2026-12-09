@@ -51,12 +51,12 @@ export function DopamineSwapDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-[#2A2E2B]/25 backdrop-blur-[2px]"
+      className="nori-animate-fade fixed inset-0 z-50 flex justify-end bg-[#2A2E2B]/25 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-label="Dopamine Swap and Drift Check-In"
     >
-      <div className="w-full max-w-lg bg-[#FAF8F5] h-full shadow-2xl border-l border-[#7C9A82]/20 flex flex-col overflow-hidden">
+      <div className="nori-animate-slide-right w-full max-w-lg bg-[#FAF8F5] h-full shadow-2xl border-l border-[#7C9A82]/20 flex flex-col overflow-hidden">
         {/* Drawer Header */}
         <div className="px-5 py-4 bg-white border-b border-[#7C9A82]/15 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
@@ -105,7 +105,7 @@ export function DopamineSwapDrawer({
                     key={trig.id}
                     type="button"
                     onClick={() => onLogTrigger(trig.id)}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer ${
+                    className={`nori-btn-spring inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border cursor-pointer ${
                       isSelected
                         ? 'bg-[#E08E79]/15 border-[#E08E79] text-[#8E3F2B]'
                         : 'bg-[#FAF8F5] border-[#7C9A82]/20 text-[#2A2E2B] hover:border-[#7C9A82]/50'
@@ -123,7 +123,7 @@ export function DopamineSwapDrawer({
             </div>
 
             {insight && (
-              <div className="rounded-xl bg-[#7C9A82]/10 border border-[#7C9A82]/25 p-3 flex items-start gap-2 text-xs text-[#2A2E2B]">
+              <div className="nori-animate-pop rounded-xl bg-[#7C9A82]/10 border border-[#7C9A82]/25 p-3 flex items-start gap-2 text-xs text-[#2A2E2B]">
                 <Lightbulb className="w-4 h-4 text-[#5E7D64] shrink-0 mt-0.5" />
                 <p>{insight}</p>
               </div>
@@ -163,7 +163,7 @@ export function DopamineSwapDrawer({
                         <button
                           type="button"
                           onClick={() => onDoSwap(opt, 'timer')}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#7C9A82] hover:bg-[#6A8870] text-white text-[11px] font-semibold transition cursor-pointer"
+                          className="nori-btn-spring inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#7C9A82] hover:bg-[#6A8870] text-white text-[11px] font-semibold cursor-pointer"
                         >
                           <Timer className="w-3 h-3" />
                           Do This Instead ({opt.durationMinutes}m)
@@ -172,7 +172,7 @@ export function DopamineSwapDrawer({
                           <button
                             type="button"
                             onClick={() => onDoSwap(opt, 'micro_step')}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-[#E08E79]/15 border border-[#7C9A82]/25 text-[#2A2E2B] text-[11px] font-medium transition cursor-pointer"
+                            className="nori-btn-spring inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-[#E08E79]/15 border border-[#7C9A82]/25 text-[#2A2E2B] text-[11px] font-medium cursor-pointer"
                           >
                             <Plus className="w-3 h-3 text-[#E08E79]" />
                             To Nudge

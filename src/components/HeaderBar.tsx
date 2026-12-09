@@ -83,7 +83,7 @@ export function HeaderBar({
         <div className="flex items-center justify-between gap-3 min-w-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <div
-              className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
+              className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 nori-animate-float nori-hover-wiggle transition-colors ${
                 isDarkScene ? 'bg-white/15 text-[#FAF8F5]' : 'bg-[#7C9A82] text-[#FAF8F5]'
               }`}
             >
@@ -113,7 +113,7 @@ export function HeaderBar({
                 setDraftAvatar(profile.avatar);
                 setEditing((v) => !v);
               }}
-              className={`inline-flex items-center gap-2 px-3 py-1 rounded-full border text-xs font-medium transition ${
+              className={`inline-flex items-center gap-2 px-3 py-1 rounded-full border text-xs font-medium nori-btn-spring cursor-pointer ${
                 isDarkScene
                   ? 'bg-black/30 border-white/15 text-[#FAF8F5]'
                   : 'bg-white border-[#7C9A82]/20 text-[#2A2E2B]'
@@ -136,21 +136,21 @@ export function HeaderBar({
             }`}
             aria-label="Gentle Momentum Bar"
           >
-            <div className="flex items-center gap-1 font-medium pr-2 border-r border-current/15">
+            <div className="nori-hover-wiggle flex items-center gap-1 font-medium pr-2 border-r border-current/15">
               <CheckCircle2 className="w-3.5 h-3.5 text-[#7C9A82]" />
               <span>{momentum.sprintsCompleted}</span>
               <span className="opacity-70 hidden sm:inline">sprints</span>
             </div>
-            <div className="flex items-center gap-1 font-medium pr-2 border-r border-current/15">
+            <div className="nori-hover-wiggle flex items-center gap-1 font-medium pr-2 border-r border-current/15">
               <Sparkles className="w-3.5 h-3.5 text-[#E08E79]" />
               <span>{momentum.nudgesCrushed}</span>
               <span className="opacity-70 hidden sm:inline">nudges</span>
             </div>
-            <div className="flex items-center gap-1 font-medium pr-2 border-r border-current/15">
+            <div className="nori-hover-wiggle flex items-center gap-1 font-medium pr-2 border-r border-current/15">
               <Flame className="w-3.5 h-3.5 text-[#E08E79]" />
               <span>{momentum.streakDays}d</span>
             </div>
-            <div className="flex items-center gap-1 font-medium pr-2 border-r border-current/15">
+            <div className="nori-hover-wiggle flex items-center gap-1 font-medium pr-2 border-r border-current/15">
               <Heart className="w-3.5 h-3.5 text-[#E08E79]" />
               <span>{momentum.cheersSent}</span>
             </div>
@@ -168,7 +168,7 @@ export function HeaderBar({
           <button
             type="button"
             onClick={() => void handleCopySummary()}
-            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-medium transition cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-medium nori-btn-spring cursor-pointer ${
               isDarkScene
                 ? 'bg-black/30 border-white/15 text-[#FAF8F5] hover:bg-white/15'
                 : 'bg-white border-[#7C9A82]/25 text-[#2A2E2B] hover:border-[#7C9A82]'
@@ -195,7 +195,7 @@ export function HeaderBar({
                 setDraftAvatar(profile.avatar);
                 setEditing((v) => !v);
               }}
-              className={`inline-flex items-center gap-2 px-3 py-1 rounded-full border text-xs font-medium transition cursor-pointer ${
+              className={`inline-flex items-center gap-2 px-3 py-1 rounded-full border text-xs font-medium nori-btn-spring cursor-pointer ${
                 isDarkScene
                   ? 'bg-black/30 border-white/15 text-[#FAF8F5] hover:bg-white/15'
                   : 'bg-white border-[#7C9A82]/20 text-[#2A2E2B] hover:border-[#7C9A82]/50'
@@ -211,7 +211,7 @@ export function HeaderBar({
 
       {/* Clipboard Fallback Bar (if clipboard permission is blocked) */}
       {fallbackSummary !== null && (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-2.5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-2.5 nori-animate-pop">
           <div className="bg-white text-[#2A2E2B] rounded-2xl border border-[#7C9A82]/25 px-3.5 py-2.5 shadow-sm flex items-center gap-2">
             <span className="text-xs font-medium text-[#666E68] shrink-0">
               Select &amp; copy:
@@ -238,7 +238,7 @@ export function HeaderBar({
 
       {/* Inline Profile Editor Popover */}
       {editing && (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-2.5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-2.5 nori-animate-pop">
           <div className="bg-white text-[#2A2E2B] rounded-2xl border border-[#7C9A82]/25 p-4 shadow-md flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="space-y-3 flex-1">
               <div>

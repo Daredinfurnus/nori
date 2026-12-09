@@ -58,18 +58,180 @@
     0 8px 28px rgba(0, 0, 0, 0.08),
     inset 0 1px 0 var(--nori-glass-edge);
   color: var(--nori-ink);
+  transition: border-color 240ms ease, box-shadow 260ms ease;
 }
 
 .nori-glass-inset {
   background: var(--nori-inset);
   border: 1px solid var(--nori-border);
   color: var(--nori-ink);
+  transition: background-color 200ms ease, border-color 200ms ease;
 }
 
 .nori-glass-control {
   background: var(--nori-control);
   border: 1px solid var(--nori-border);
   color: var(--nori-ink);
+  transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+/* Cozy animations & tactile micro-interactions */
+@keyframes nori-pop-in {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes nori-fade-in {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes nori-slide-right {
+  0% {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes nori-float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+
+@keyframes nori-breathe {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.72;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes nori-typing-dot {
+  0%, 60%, 100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+@keyframes nori-wiggle {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-8deg);
+  }
+  55% {
+    transform: rotate(7deg);
+  }
+  80% {
+    transform: rotate(-3deg);
+  }
+}
+
+@keyframes nori-ken-burns {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+}
+
+.nori-animate-pop {
+  animation: nori-pop-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.nori-animate-fade {
+  animation: nori-fade-in 220ms ease-out both;
+}
+
+.nori-animate-slide-right {
+  animation: nori-slide-right 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.nori-animate-float {
+  animation: nori-float 4.2s ease-in-out infinite;
+}
+
+.nori-animate-breathe {
+  animation: nori-breathe 3.8s ease-in-out infinite;
+}
+
+.nori-animate-ken-burns {
+  animation: nori-ken-burns 26s ease-in-out infinite;
+}
+
+.nori-typing-dot {
+  display: inline-block;
+  animation: nori-typing-dot 1.15s ease-in-out infinite;
+}
+
+.nori-btn-spring {
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms ease,
+    border-color 200ms ease,
+    box-shadow 200ms ease,
+    opacity 180ms ease;
+}
+
+.nori-btn-spring:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.nori-btn-spring:active:not(:disabled) {
+  transform: translateY(0) scale(0.96);
+}
+
+.nori-hover-wiggle:hover .nori-wiggle-target,
+.nori-hover-wiggle:hover svg {
+  animation: nori-wiggle 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nori-animate-pop,
+  .nori-animate-fade,
+  .nori-animate-slide-right,
+  .nori-animate-float,
+  .nori-animate-breathe,
+  .nori-animate-ken-burns,
+  .nori-typing-dot,
+  .nori-hover-wiggle:hover .nori-wiggle-target,
+  .nori-hover-wiggle:hover svg {
+    animation: none !important;
+  }
+
+  .nori-btn-spring,
+  .nori-btn-spring:hover:not(:disabled),
+  .nori-btn-spring:active:not(:disabled) {
+    transform: none !important;
+    transition: none !important;
+  }
 }
 
 /* Soft custom scrollbar for chat and lists */

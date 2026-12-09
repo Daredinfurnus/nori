@@ -109,7 +109,7 @@ export function NudgeStrip({
                 key={opt.level}
                 type="button"
                 onClick={() => onChangeEnergy(opt.level)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer border ${
+                className={`nori-btn-spring inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer border ${
                   active
                     ? opt.level === 'low'
                       ? 'bg-[#E08E79]/20 border-[#E08E79] text-[var(--nori-peach-ink)]'
@@ -126,7 +126,7 @@ export function NudgeStrip({
           <button
             type="button"
             onClick={onOpenSwapDrawer}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#E08E79]/15 hover:bg-[#E08E79]/25 border border-[#E08E79]/40 text-[var(--nori-peach-ink)] transition cursor-pointer"
+            className="nori-hover-wiggle nori-btn-spring inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#E08E79]/15 hover:bg-[#E08E79]/25 border border-[#E08E79]/40 text-[var(--nori-peach-ink)] cursor-pointer"
           >
             <Shuffle className="w-3.5 h-3.5" />
             <span>{activeTriggerLabel ? `Swap · ${activeTriggerLabel}` : 'Dopamine Swap'}</span>
@@ -166,18 +166,18 @@ export function NudgeStrip({
                   {nextActiveStep.text}
                 </p>
                 {celebrating && (
-                  <span className="inline-block text-[11px] font-medium text-[#E08E79] animate-pulse mt-0.5">
-                    Nice win! Keep it light.
+                  <span className="nori-animate-pop inline-block text-[11px] font-medium text-[#E08E79] mt-0.5">
+                    ✨ Nice win! Keep it light.
                   </span>
                 )}
               </div>
               <button
                 type="button"
                 onClick={handleCrush}
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#7C9A82] hover:bg-[#6A8870] text-white text-xs font-semibold transition shadow-xs cursor-pointer shrink-0"
+                className="group nori-btn-spring inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#7C9A82] hover:bg-[#6A8870] text-white text-xs font-semibold shadow-xs cursor-pointer shrink-0"
               >
                 <span>Crushed it</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
                 <span>Next step</span>
               </button>
             </>
@@ -205,7 +205,7 @@ export function NudgeStrip({
           {microSteps.map((step) => (
             <div
               key={step.id}
-              className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs transition ${
+              className={`nori-animate-pop inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs transition ${
                 step.done
                   ? 'bg-[#7C9A82]/15 border-[#7C9A82]/25 text-[var(--nori-muted)] line-through'
                   : nextActiveStep?.id === step.id
