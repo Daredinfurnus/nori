@@ -14,6 +14,8 @@ import {
 import { normalizeLoadedState } from '../src/lib/storage.ts';
 import { requestNoriSession } from '../src/lib/apiClient.ts';
 import vercelSessionChatHandler from '../api/session-chat.ts';
+import { AMBIENT_SOUND_OPTIONS } from '../src/lib/ambientAudio.ts';
+import { DOPAMINE_SOUND_OPTIONS, playDopamineSound } from '../src/lib/chimeAudio.ts';
 import {
   MAX_PARKING_LOT_CHARS,
   MAX_PLANNED_BREAK_MINUTES,
@@ -639,5 +641,30 @@ describe('Adversarial security & loophole regression suite', () => {
     expect(valid.getStatus()).toBe(200);
     expect(valid.getHeaders()['Referrer-Policy']).toBe('no-referrer');
     expect((valid.getPayload() as { source?: string }).source).toBe('fallback');
+  });
+
+  it('persists new Sound Box ambient modes and dopamine cue settings safely', () => {
+    expect(AMBIENT_SOUND_OPTIONS.map((o) => o.id)).toEqual(
+      expect.arrayContaining(['off', 'rain', 'brown', 'fireplace', 'lofi_pad', 'alpha_focus', 'cafe']),
+    );
+    expect(DOPAMINE_SOUND_OPTIONS.map((o) => o.id)).toEqual(
+      expect.arrayContaining(['sparkle_win', 'level_up', 'zen_bell', 'tactile_pop']),
+    );
+
+    const restored = normalizeLoadedState({
+      ambientSound: 'lofi_pad',
+      dopamineCuesEnabled: false,
+    });
+    expect(restored.ambientSound).toBe('lofi_pad');
+    expect(restored.dopamineCuesEnabled).toBe(false);
+
+    const invalidSound = normalizeLoadedState({
+      ambientSound: 'invalid_sound',
+    });
+    expect(invalidSound.ambientSound).toBe('off');
+    expect(invalidSound.dopamineCuesEnabled).toBe(true);
+
+    // Safe no-op in non-DOM test environment
+    expect(() => playDopamineSound('sparkle_win', 0.4)).not.toThrow();
   });
 });

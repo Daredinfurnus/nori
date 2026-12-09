@@ -4,15 +4,9 @@ import {
   Pause,
   RotateCcw,
   Plus,
-  Volume2,
-  CloudRain,
-  Waves,
-  VolumeX,
   Heart,
   Users,
   Coffee,
-  Bell,
-  BellOff,
   Sparkles,
   X,
   Shuffle,
@@ -20,6 +14,7 @@ import {
   ChevronDown,
   ChevronUp,
 } from 'lucide-react';
+import { SoundBox } from './SoundBox.tsx';
 import type { ChimeKind } from '../lib/chimeAudio.ts';
 import { PLANNED_BREAK_PRESETS } from '../lib/detox.ts';
 import type {
@@ -42,6 +37,7 @@ interface CozySprintRoomProps {
   ambientSound: AmbientSoundType;
   ambientVolume: number;
   chimeEnabled: boolean;
+  dopamineCuesEnabled: boolean;
   notificationPermission: NotificationPermission | 'unsupported';
   completionBanner: ChimeKind | 'reward_done' | null;
   profile: GuestProfile;
@@ -55,6 +51,7 @@ interface CozySprintRoomProps {
   onChangeSound: (sound: AmbientSoundType) => void;
   onChangeVolume: (vol: number) => void;
   onToggleChime: () => void;
+  onToggleDopamineCues: () => void;
   onEnableBrowserAlerts: () => void;
   onDismissCompletionBanner: () => void;
   onStartBreak: () => void;
@@ -83,6 +80,7 @@ export function CozySprintRoom({
   ambientSound,
   ambientVolume,
   chimeEnabled,
+  dopamineCuesEnabled,
   notificationPermission,
   completionBanner,
   profile,
@@ -96,6 +94,7 @@ export function CozySprintRoom({
   onChangeSound,
   onChangeVolume,
   onToggleChime,
+  onToggleDopamineCues,
   onEnableBrowserAlerts,
   onDismissCompletionBanner,
   onStartBreak,
@@ -109,12 +108,6 @@ export function CozySprintRoom({
   const progress =
     totalSeconds > 0 ? Math.min(1, Math.max(0, (totalSeconds - secondsLeft) / totalSeconds)) : 0;
   const remainingMinutes = Math.max(1, Math.ceil(secondsLeft / 60));
-
-  const soundButtons: Array<{ id: AmbientSoundType; label: string; icon: typeof VolumeX }> = [
-    { id: 'off', label: 'Off', icon: VolumeX },
-    { id: 'rain', label: 'Soft Rain', icon: CloudRain },
-    { id: 'brown', label: 'Brown Noise', icon: Waves },
-  ];
 
   return (
     <section className="bg-white rounded-2xl border border-[#7C9A82]/18 shadow-sm p-4 space-y-3">
@@ -335,88 +328,19 @@ export function CozySprintRoom({
         </div>
       </div>
 
-      {/* Web Audio Ambient Sound Mixer */}
-      <div className="rounded-xl bg-[#FAF8F5] border border-[#7C9A82]/15 p-3 space-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2A2E2B]">
-            <Volume2 className="w-3.5 h-3.5 text-[#7C9A82]" />
-            Ambient Sound (Synthesized)
-          </span>
-
-          <div className="flex flex-wrap gap-1.5">
-            {soundButtons.map((btn) => {
-              const Icon = btn.icon;
-              const active = ambientSound === btn.id;
-              return (
-                <button
-                  key={btn.id}
-                  type="button"
-                  onClick={() => onChangeSound(btn.id)}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-medium transition cursor-pointer border ${
-                    active
-                      ? 'bg-[#7C9A82] border-[#7C9A82] text-white'
-                      : 'bg-white border-[#7C9A82]/20 text-[#555D57] hover:border-[#7C9A82]/50'
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5" />
-                  {btn.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {ambientSound !== 'off' && (
-          <div className="flex items-center gap-3 pt-1">
-            <span className="text-[11px] text-[#666E68]">Volume</span>
-            <input
-              type="range"
-              min={0.05}
-              max={1}
-              step={0.05}
-              value={ambientVolume}
-              onChange={(e) => onChangeVolume(Number(e.target.value))}
-              className="flex-1 accent-[#7C9A82] cursor-pointer"
-              aria-label="Ambient sound volume"
-            />
-            <span className="text-[11px] font-medium text-[#2A2E2B] w-8 text-right">
-              {Math.round(ambientVolume * 100)}%
-            </span>
-          </div>
-        )}
-
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#7C9A82]/12">
-          <button
-            type="button"
-            onClick={onToggleChime}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-medium border transition cursor-pointer ${
-              chimeEnabled
-                ? 'bg-[#7C9A82]/12 border-[#7C9A82]/30 text-[#46634B]'
-                : 'bg-white border-[#7C9A82]/20 text-[#666E68]'
-            }`}
-          >
-            {chimeEnabled ? <Bell className="w-3.5 h-3.5" /> : <BellOff className="w-3.5 h-3.5" />}
-            <span>{chimeEnabled ? 'Completion chime on' : 'Completion chime off'}</span>
-          </button>
-
-          {notificationPermission === 'default' && (
-            <button
-              type="button"
-              onClick={onEnableBrowserAlerts}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-medium bg-white border border-[#7C9A82]/25 hover:border-[#7C9A82] text-[#2A2E2B] transition cursor-pointer"
-            >
-              <Bell className="w-3.5 h-3.5 text-[#E08E79]" />
-              Enable browser alerts
-            </button>
-          )}
-          {notificationPermission === 'granted' && (
-            <span className="text-[11px] font-medium text-[#4E6B53]">Browser alerts enabled</span>
-          )}
-          {notificationPermission === 'denied' && (
-            <span className="text-[11px] text-[#666E68]">Browser alerts blocked</span>
-          )}
-        </div>
-      </div>
+      {/* Nori Sound Box (Calming Study & Dopamine Sparks) */}
+      <SoundBox
+        ambientSound={ambientSound}
+        ambientVolume={ambientVolume}
+        chimeEnabled={chimeEnabled}
+        dopamineCuesEnabled={dopamineCuesEnabled}
+        notificationPermission={notificationPermission}
+        onChangeSound={onChangeSound}
+        onChangeVolume={onChangeVolume}
+        onToggleChime={onToggleChime}
+        onToggleDopamineCues={onToggleDopamineCues}
+        onEnableBrowserAlerts={onEnableBrowserAlerts}
+      />
 
       {/* Collapsible Cozy Study Room */}
       <div className="rounded-xl bg-[#FAF8F5] border border-[#7C9A82]/15">

@@ -81,6 +81,7 @@ export function createDefaultWorkspaceState(): NoriWorkspaceState {
     ambientSound: 'off',
     ambientVolume: 0.35,
     chimeEnabled: true,
+    dopamineCuesEnabled: true,
     triggerCounts: createEmptyTriggerCounts(),
     activeTrigger: null,
     parkingLot: [],
@@ -208,9 +209,18 @@ export function normalizeLoadedState(raw: unknown): NoriWorkspaceState {
     plannedBreaksTaken: clampNumber(Number(prevMomentum?.plannedBreaksTaken ?? 0), 0, 100000, 0),
   };
 
+  const validSounds: AmbientSoundType[] = [
+    'off',
+    'rain',
+    'brown',
+    'fireplace',
+    'lofi_pad',
+    'alpha_focus',
+    'cafe',
+  ];
   const ambientSound: AmbientSoundType =
-    obj.ambientSound === 'rain' || obj.ambientSound === 'brown' || obj.ambientSound === 'off'
-      ? obj.ambientSound
+    typeof obj.ambientSound === 'string' && validSounds.includes(obj.ambientSound as AmbientSoundType)
+      ? (obj.ambientSound as AmbientSoundType)
       : 'off';
 
   const ambientVolume =
@@ -220,6 +230,9 @@ export function normalizeLoadedState(raw: unknown): NoriWorkspaceState {
 
   const chimeEnabled =
     typeof obj.chimeEnabled === 'boolean' ? obj.chimeEnabled : true;
+
+  const dopamineCuesEnabled =
+    typeof obj.dopamineCuesEnabled === 'boolean' ? obj.dopamineCuesEnabled : true;
 
   const emptyTriggers = createEmptyTriggerCounts();
   const rawTriggers = obj.triggerCounts as Partial<TriggerCounts> | undefined;
@@ -307,6 +320,7 @@ export function normalizeLoadedState(raw: unknown): NoriWorkspaceState {
     ambientSound,
     ambientVolume,
     chimeEnabled,
+    dopamineCuesEnabled,
     triggerCounts,
     activeTrigger,
     parkingLot,

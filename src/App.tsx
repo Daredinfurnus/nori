@@ -22,6 +22,7 @@ import {
 import { ambientAudio } from './lib/ambientAudio.ts';
 import {
   notifyPhaseComplete,
+  playDopamineSound,
   playGentleChime,
   requestBrowserNotificationPermission,
   type ChimeKind,
@@ -406,20 +407,28 @@ export function App() {
     setWorkspace((prev) => ({ ...prev, goal: goal.slice(0, MAX_GOAL_CHARS) }));
   }, []);
 
-  const handleCrushStep = useCallback((stepId: string) => {
-    setWorkspace((prev) => {
-      const target = prev.microSteps.find((s) => s.id === stepId);
-      if (!target || target.done) return prev;
-      return {
-        ...prev,
-        microSteps: prev.microSteps.map((s) => (s.id === stepId ? { ...s, done: true } : s)),
-        momentum: {
-          ...prev.momentum,
-          nudgesCrushed: prev.momentum.nudgesCrushed + 1,
-        },
-      };
-    });
-  }, []);
+  const handleCrushStep = useCallback(
+    (stepId: string) => {
+      const target = workspace.microSteps.find((s) => s.id === stepId);
+      if (!target || target.done) return;
+      if (workspace.dopamineCuesEnabled) {
+        playDopamineSound('sparkle_win', workspace.ambientVolume || 0.35);
+      }
+      setWorkspace((prev) => {
+        const currentTarget = prev.microSteps.find((s) => s.id === stepId);
+        if (!currentTarget || currentTarget.done) return prev;
+        return {
+          ...prev,
+          microSteps: prev.microSteps.map((s) => (s.id === stepId ? { ...s, done: true } : s)),
+          momentum: {
+            ...prev.momentum,
+            nudgesCrushed: prev.momentum.nudgesCrushed + 1,
+          },
+        };
+      });
+    },
+    [workspace.microSteps, workspace.dopamineCuesEnabled, workspace.ambientVolume],
+  );
 
   const handleAddStep = useCallback((text: string) => {
     const clean = sanitizePlainText(text, MAX_MICRO_STEP_CHARS);
@@ -503,6 +512,10 @@ export function App() {
 
   const handleToggleChime = useCallback(() => {
     setWorkspace((prev) => ({ ...prev, chimeEnabled: !prev.chimeEnabled }));
+  }, []);
+
+  const handleToggleDopamineCues = useCallback(() => {
+    setWorkspace((prev) => ({ ...prev, dopamineCuesEnabled: !prev.dopamineCuesEnabled }));
   }, []);
 
   const handleEnableBrowserAlerts = useCallback(async () => {
@@ -862,6 +875,7 @@ export function App() {
               ambientSound={workspace.ambientSound}
               ambientVolume={workspace.ambientVolume}
               chimeEnabled={workspace.chimeEnabled}
+              dopamineCuesEnabled={workspace.dopamineCuesEnabled}
               notificationPermission={notificationPermission}
               completionBanner={completionBanner}
               profile={workspace.profile}
@@ -875,6 +889,7 @@ export function App() {
               onChangeSound={handleChangeSound}
               onChangeVolume={handleChangeVolume}
               onToggleChime={handleToggleChime}
+              onToggleDopamineCues={handleToggleDopamineCues}
               onEnableBrowserAlerts={() => void handleEnableBrowserAlerts()}
               onDismissCompletionBanner={() => setCompletionBanner(null)}
               onStartBreak={handleStartBreak}

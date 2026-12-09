@@ -1,6 +1,19 @@
 export type EnergyLevel = 'low' | 'medium' | 'high';
 
-export type AmbientSoundType = 'off' | 'rain' | 'brown';
+export type AmbientSoundType =
+  | 'off'
+  | 'rain'
+  | 'brown'
+  | 'fireplace'
+  | 'lofi_pad'
+  | 'alpha_focus'
+  | 'cafe';
+
+export type DopamineSoundType =
+  | 'sparkle_win'
+  | 'level_up'
+  | 'zen_bell'
+  | 'tactile_pop';
 
 export type DopamineSwapCategory = 'no_screen' | 'curiosity' | 'tiny_win';
 
@@ -128,6 +141,7 @@ export interface NoriWorkspaceState {
   ambientSound: AmbientSoundType;
   ambientVolume: number;
   chimeEnabled: boolean;
+  dopamineCuesEnabled: boolean;
   triggerCounts: TriggerCounts;
   activeTrigger: DriftTriggerTag | null;
   parkingLot: ParkingLotItem[];
