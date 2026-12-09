@@ -108,6 +108,7 @@ export function App() {
   const [totalSeconds, setTotalSeconds] = useState(workspace.sprintMinutes * 60);
   const [isRunning, setIsRunning] = useState(false);
   const [completionBanner, setCompletionBanner] = useState<ChimeKind | 'reward_done' | null>(null);
+  const [isMuted, setIsMuted] = useState(false);
   const [petSignal, setPetSignal] = useState<PetSignal | null>(null);
   const completedRunRef = useRef(false);
   const endTimeMsRef = useRef<number | null>(null);
@@ -159,7 +160,7 @@ export function App() {
     setIsRunning(false);
 
     if (timerMode === 'focus') {
-      if (workspace.chimeEnabled) {
+      if (workspace.chimeEnabled && !isMuted) {
         playGentleChime('focus_done', workspace.ambientVolume || 0.35);
       }
       notifyPhaseComplete(
@@ -195,7 +196,7 @@ export function App() {
       setCompletionBanner('focus_done');
       emitPetSignal('sprint_done');
     } else if (timerMode === 'reward') {
-      if (workspace.chimeEnabled) {
+      if (workspace.chimeEnabled && !isMuted) {
         playGentleChime('break_done', workspace.ambientVolume || 0.35);
       }
       notifyPhaseComplete(
@@ -221,7 +222,7 @@ export function App() {
       setSecondsLeft(focusSecs);
       setCompletionBanner('reward_done');
     } else {
-      if (workspace.chimeEnabled) {
+      if (workspace.chimeEnabled && !isMuted) {
         playGentleChime('break_done', workspace.ambientVolume || 0.35);
       }
       notifyPhaseComplete(
@@ -240,6 +241,7 @@ export function App() {
     timerMode,
     rewardKind,
     plannedBreakArmedMinutes,
+    isMuted,
     workspace.chimeEnabled,
     workspace.ambientVolume,
     workspace.sprintMinutes,
@@ -413,7 +415,7 @@ export function App() {
     (stepId: string) => {
       const target = workspace.microSteps.find((s) => s.id === stepId);
       if (!target || target.done) return;
-      if (workspace.dopamineCuesEnabled) {
+      if (workspace.dopamineCuesEnabled && !isMuted) {
         playDopamineSound('sparkle_win', workspace.ambientVolume || 0.35);
       }
       emitPetSignal('step_win');
@@ -430,7 +432,7 @@ export function App() {
         };
       });
     },
-    [workspace.microSteps, workspace.dopamineCuesEnabled, workspace.ambientVolume],
+    [workspace.microSteps, workspace.dopamineCuesEnabled, workspace.ambientVolume, isMuted, emitPetSignal],
   );
 
   const handleAddStep = useCallback((text: string) => {
@@ -738,16 +740,33 @@ export function App() {
 
   const handleChangeSound = useCallback(
     (sound: AmbientSoundType) => {
-      ambientAudio.setSound(sound, workspace.ambientVolume);
+      ambientAudio.setSound(sound, isMuted ? 0 : workspace.ambientVolume);
       setWorkspace((prev) => ({ ...prev, ambientSound: sound }));
     },
-    [workspace.ambientVolume],
+    [isMuted, workspace.ambientVolume],
   );
 
-  const handleChangeVolume = useCallback((vol: number) => {
-    ambientAudio.setVolume(vol);
-    setWorkspace((prev) => ({ ...prev, ambientVolume: vol }));
-  }, []);
+  const handleChangeVolume = useCallback(
+    (vol: number) => {
+      if (vol <= 0) {
+        setIsMuted(true);
+        ambientAudio.setVolume(0);
+        return;
+      }
+      setIsMuted(false);
+      ambientAudio.setVolume(vol);
+      setWorkspace((prev) => ({ ...prev, ambientVolume: vol }));
+    },
+    [],
+  );
+
+  const handleToggleMute = useCallback(() => {
+    setIsMuted((prev) => {
+      const nextMuted = !prev;
+      ambientAudio.setVolume(nextMuted ? 0 : workspace.ambientVolume);
+      return nextMuted;
+    });
+  }, [workspace.ambientVolume]);
 
   const handleSendCheers = useCallback((mateId: string) => {
     if (cheeredMateIdsRef.current.has(mateId)) return;
@@ -870,6 +889,7 @@ export function App() {
           plannedBreakArmedMinutes={plannedBreakArmedMinutes}
           ambientSound={workspace.ambientSound}
           ambientVolume={workspace.ambientVolume}
+          isMuted={isMuted}
           completionBanner={completionBanner}
           goal={workspace.goal}
           energyLevel={workspace.energyLevel}
@@ -881,6 +901,7 @@ export function App() {
           onSetDurationMinutes={handleSetDurationMinutes}
           onChangeSound={handleChangeSound}
           onChangeVolume={handleChangeVolume}
+          onToggleMute={handleToggleMute}
           onCrushStep={handleCrushStep}
           onChangeEnergy={handleChangeEnergy}
           onOpenSwapDrawer={() => setSwapDrawerOpen(true)}
@@ -998,7 +1019,7 @@ export function App() {
         isSprintRunning={isRunning && timerMode === 'focus'}
         isChatLoading={chatLoading}
         soundVolume={workspace.ambientVolume}
-        dopamineCuesEnabled={workspace.dopamineCuesEnabled}
+        dopamineCuesEnabled={workspace.dopamineCuesEnabled && !isMuted}
         signal={petSignal}
       />
     </div>

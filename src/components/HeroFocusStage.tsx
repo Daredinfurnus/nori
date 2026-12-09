@@ -8,6 +8,7 @@ import {
   ArrowRight,
   Shuffle,
   Volume2,
+  VolumeX,
   Sparkles,
   X,
   ChevronDown,
@@ -33,6 +34,7 @@ interface HeroFocusStageProps {
   plannedBreakArmedMinutes: number | null;
   ambientSound: AmbientSoundType;
   ambientVolume: number;
+  isMuted: boolean;
   completionBanner: ChimeKind | 'reward_done' | null;
   goal: string;
   energyLevel: EnergyLevel;
@@ -44,6 +46,7 @@ interface HeroFocusStageProps {
   onSetDurationMinutes: (minutes: number) => void;
   onChangeSound: (sound: AmbientSoundType) => void;
   onChangeVolume: (vol: number) => void;
+  onToggleMute: () => void;
   onCrushStep: (stepId: string) => void;
   onChangeEnergy: (level: EnergyLevel) => void;
   onOpenSwapDrawer: () => void;
@@ -70,6 +73,7 @@ export function HeroFocusStage({
   plannedBreakArmedMinutes,
   ambientSound,
   ambientVolume,
+  isMuted,
   completionBanner,
   goal,
   energyLevel,
@@ -81,6 +85,7 @@ export function HeroFocusStage({
   onSetDurationMinutes,
   onChangeSound,
   onChangeVolume,
+  onToggleMute,
   onCrushStep,
   onChangeEnergy,
   onOpenSwapDrawer,
@@ -492,7 +497,11 @@ export function HeroFocusStage({
               <button
                 key={fx.id}
                 type="button"
-                onClick={() => playDopamineSound(fx.id, ambientVolume || 0.35)}
+                onClick={() => {
+                  if (!isMuted) {
+                    playDopamineSound(fx.id, ambientVolume || 0.35);
+                  }
+                }}
                 className={`nori-hover-wiggle nori-btn-spring inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer ${
                   isDark
                     ? 'bg-white/12 hover:bg-[#E08E79]/40 text-[#FAF8F5]'
@@ -539,16 +548,35 @@ export function HeroFocusStage({
           })}
 
           <div className="flex items-center gap-1.5 pl-2 ml-1 border-l border-current/15">
-            <Volume2 className="w-3.5 h-3.5 opacity-75" />
+            <button
+              type="button"
+              onClick={onToggleMute}
+              aria-pressed={isMuted}
+              aria-label={isMuted ? 'Unmute audio' : 'Mute audio'}
+              title={isMuted ? 'Unmute all sounds' : 'Mute all sounds'}
+              className={`nori-btn-spring p-1.5 rounded-full cursor-pointer ${
+                isMuted
+                  ? 'bg-[#E08E79] text-white shadow-xs'
+                  : 'opacity-80 hover:opacity-100 hover:bg-current/10'
+              }`}
+            >
+              {isMuted ? (
+                <VolumeX className="w-3.5 h-3.5" />
+              ) : (
+                <Volume2 className="w-3.5 h-3.5" />
+              )}
+            </button>
             <input
               type="range"
-              min={0.05}
+              min={0}
               max={1}
               step={0.05}
-              value={ambientVolume}
+              value={isMuted ? 0 : ambientVolume}
               onChange={(e) => onChangeVolume(Number(e.target.value))}
               aria-label="Scene ambient volume"
-              className="w-16 accent-[#7C9A82] cursor-pointer"
+              className={`w-16 accent-[#7C9A82] cursor-pointer transition-opacity ${
+                isMuted ? 'opacity-50' : ''
+              }`}
             />
             <button
               type="button"
