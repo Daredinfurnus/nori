@@ -320,7 +320,7 @@ export function buildDeterministicSessionReply(
   ) {
     return {
       reply:
-        "I'm Nori! Tell me your energy level, what you're trying to start, how much time you have, or what caffeinated drinks you've had, and I'll shape a sprint, micro-step queue, and wind-down curve. You can also ask for a Dopamine Swap or park side-thoughts in the Parking Lot.",
+        "I'm Nori! Tell me your energy level, what you're trying to start, how much time you have, or what caffeinated drinks you've had, and I'll shape a sprint, micro-step queue, and wind-down curve. You can also ask for a Dopamine Swap or save reminders in Important Stuff & Notes.",
       source: 'fallback',
     };
   }

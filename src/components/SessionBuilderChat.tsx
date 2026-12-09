@@ -125,7 +125,7 @@ function SessionPatchPreview({
           )}
           {draft.parking_lot_item && (
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium nori-glass-control text-[var(--nori-sage-ink)]">
-              Park: {draft.parking_lot_item}
+              Save note: {draft.parking_lot_item}
             </span>
           )}
         </div>

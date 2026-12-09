@@ -570,7 +570,7 @@ export function HeroFocusStage({
             isDark ? 'text-[#FAF8F5]' : 'text-[#555D57]'
           }`}
         >
-          <span>AI Coach · Sip &amp; Sleep · Parking Lot</span>
+          <span>AI Coach · Sip &amp; Sleep · Important Stuff</span>
           <ChevronDown className="w-3.5 h-3.5" />
         </button>
       </div>
