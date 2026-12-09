@@ -118,10 +118,10 @@ export function SipSleepGauge({
 
   const toneStyle =
     assessment.tone === 'winddown'
-      ? 'bg-[#E08E79]/15 border-[#E08E79]/35 text-[#8E3F2B]'
+      ? 'bg-[#E08E79]/18 border-[#E08E79]/40 text-[var(--nori-peach-ink)]'
       : assessment.tone === 'caution'
-        ? 'bg-[#E08E79]/10 border-[#E08E79]/25 text-[#7A4436]'
-        : 'bg-[#7C9A82]/12 border-[#7C9A82]/25 text-[#425E47]';
+        ? 'bg-[#E08E79]/12 border-[#E08E79]/30 text-[var(--nori-peach-ink)]'
+        : 'bg-[#7C9A82]/15 border-[#7C9A82]/30 text-[var(--nori-sage-ink)]';
 
   const handleAddCustomDrink = (e: React.FormEvent) => {
     e.preventDefault();
@@ -155,23 +155,23 @@ export function SipSleepGauge({
   const doneWindDownCount = windDownChecklist.filter((i) => i.done).length;
 
   return (
-    <section className="bg-white rounded-2xl border border-[#7C9A82]/18 shadow-sm p-4 space-y-3">
+    <section className="nori-glass-card rounded-2xl p-4 space-y-3">
       {/* Header + Clearly Editable Bedtime Picker */}
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div>
           <div className="flex items-center gap-2">
             <Coffee className="w-4 h-4 text-[#E08E79]" />
-            <h2 className="text-sm font-bold text-[#2A2E2B]">Sip &amp; Sleep Wind-Down</h2>
+            <h2 className="text-sm font-bold text-[var(--nori-ink)]">Sip &amp; Sleep Wind-Down</h2>
           </div>
-          <p className="text-[11px] text-[#666E68]">
+          <p className="text-[11px] text-[var(--nori-muted)]">
             5h half-life curve · click presets or add custom mg
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
-          <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#FAF8F5] border border-[#7C9A82]/30 focus-within:ring-2 focus-within:ring-[#7C9A82]/40 text-xs font-semibold text-[#2A2E2B]">
+          <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl nori-glass-inset focus-within:ring-2 focus-within:ring-[#7C9A82]/40 text-xs font-semibold">
             <Moon className="w-3.5 h-3.5 text-[#7C9A82]" />
-            <span className="text-[11px] text-[#666E68]">Bed</span>
+            <span className="text-[11px] text-[var(--nori-muted)]">Bed</span>
             <input
               type="time"
               aria-label="Target bedtime"
@@ -179,7 +179,7 @@ export function SipSleepGauge({
               onChange={(e) => {
                 if (e.target.value) onChangeBedtime(e.target.value);
               }}
-              className="bg-white rounded-lg border border-[#7C9A82]/25 px-1.5 py-0.5 text-xs font-bold text-[#2A2E2B] focus:outline-none cursor-pointer"
+              className="nori-glass-control rounded-lg px-1.5 py-0.5 text-xs font-bold focus:outline-none cursor-pointer"
             />
           </label>
           <div className="hidden sm:flex items-center gap-1">
@@ -191,7 +191,7 @@ export function SipSleepGauge({
                 className={`px-1.5 py-1 rounded-lg text-[10px] font-medium transition cursor-pointer ${
                   targetBedtime === preset
                     ? 'bg-[#7C9A82] text-white'
-                    : 'bg-[#FAF8F5] text-[#666E68] hover:text-[#2A2E2B]'
+                    : 'nori-glass-inset text-[var(--nori-muted)] hover:text-[var(--nori-ink)]'
                 }`}
               >
                 {preset}
@@ -205,7 +205,7 @@ export function SipSleepGauge({
       <div className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-1.5">
           <div className="flex flex-wrap items-center gap-1">
-            <Clock className="w-3 h-3 text-[#666E68]" />
+            <Clock className="w-3 h-3 text-[var(--nori-muted)]" />
             {TIME_AGO_OPTIONS.map((opt) => (
               <button
                 key={opt.minutes}
@@ -214,13 +214,13 @@ export function SipSleepGauge({
                 className={`px-2 py-0.5 rounded-lg text-[11px] font-medium transition cursor-pointer ${
                   minutesAgo === opt.minutes
                     ? 'bg-[#7C9A82] text-white'
-                    : 'bg-[#FAF8F5] text-[#666E68] hover:text-[#2A2E2B]'
+                    : 'nori-glass-inset text-[var(--nori-muted)] hover:text-[var(--nori-ink)]'
                 }`}
               >
                 {opt.label}
               </button>
             ))}
-            <label className="inline-flex items-center gap-1 text-[11px] text-[#666E68] ml-1">
+            <label className="inline-flex items-center gap-1 text-[11px] text-[var(--nori-muted)] ml-1">
               <input
                 type="number"
                 min={0}
@@ -230,7 +230,7 @@ export function SipSleepGauge({
                   setMinutesAgo(clampNumber(Number(e.target.value), 0, MAX_MINUTES_AGO, 0))
                 }
                 aria-label="Minutes ago"
-                className="w-12 px-1.5 py-0.5 rounded-lg bg-[#FAF8F5] border border-[#7C9A82]/25 text-[11px] font-semibold text-[#2A2E2B] text-center focus:outline-none focus:ring-1 focus:ring-[#7C9A82]"
+                className="w-12 px-1.5 py-0.5 rounded-lg nori-glass-control text-[11px] font-semibold text-center focus:outline-none focus:ring-1 focus:ring-[#7C9A82]"
               />
               <span>m ago</span>
             </label>
@@ -242,7 +242,7 @@ export function SipSleepGauge({
             className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-semibold border transition cursor-pointer ${
               showCustomDrink
                 ? 'bg-[#7C9A82] border-[#7C9A82] text-white'
-                : 'bg-[#FAF8F5] border-[#7C9A82]/25 text-[#4E6B53] hover:border-[#7C9A82]'
+                : 'nori-glass-inset text-[var(--nori-sage-ink)] hover:border-[#7C9A82]'
             }`}
           >
             <Plus className="w-3 h-3" />
@@ -256,11 +256,11 @@ export function SipSleepGauge({
               key={drink.type}
               type="button"
               onClick={() => onAddCaffeine(drink.type, drink.label, drink.mg, minutesAgo)}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-[#7C9A82]/12 border border-[#7C9A82]/20 text-xs font-semibold text-[#2A2E2B] transition cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl nori-glass-inset hover:border-[#7C9A82]/60 text-xs font-semibold transition cursor-pointer"
             >
               <span>{drink.emoji}</span>
               <span>{drink.label}</span>
-              <span className="text-[11px] font-normal text-[#666E68]">{drink.mg}mg</span>
+              <span className="text-[11px] font-normal text-[var(--nori-muted)]">{drink.mg}mg</span>
             </button>
           ))}
         </div>
@@ -269,7 +269,7 @@ export function SipSleepGauge({
         {showCustomDrink && (
           <form
             onSubmit={handleAddCustomDrink}
-            className="flex flex-wrap items-center gap-1.5 p-2.5 rounded-xl bg-[#FAF8F5] border border-[#7C9A82]/25"
+            className="flex flex-wrap items-center gap-1.5 p-2.5 rounded-xl nori-glass-inset"
           >
             <input
               type="text"
@@ -277,9 +277,9 @@ export function SipSleepGauge({
               maxLength={32}
               onChange={(e) => setCustomName(e.target.value)}
               placeholder="Drink (e.g. Tea, Chai, Cold Brew)"
-              className="flex-1 min-w-[130px] px-2.5 py-1.5 rounded-lg bg-white border border-[#7C9A82]/25 text-xs text-[#2A2E2B] focus:outline-none focus:ring-2 focus:ring-[#7C9A82]/35"
+              className="flex-1 min-w-[130px] px-2.5 py-1.5 rounded-lg nori-glass-control text-xs focus:outline-none focus:ring-2 focus:ring-[#7C9A82]/35"
             />
-            <label className="inline-flex items-center gap-1 text-xs text-[#666E68]">
+            <label className="inline-flex items-center gap-1 text-xs text-[var(--nori-muted)]">
               <input
                 type="number"
                 min={0}
@@ -287,7 +287,7 @@ export function SipSleepGauge({
                 value={customMg}
                 onChange={(e) => setCustomMg(e.target.value)}
                 aria-label="Caffeine milligrams"
-                className="w-16 px-2 py-1.5 rounded-lg bg-white border border-[#7C9A82]/25 text-xs font-semibold text-[#2A2E2B] focus:outline-none focus:ring-2 focus:ring-[#7C9A82]/35"
+                className="w-16 px-2 py-1.5 rounded-lg nori-glass-control text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#7C9A82]/35"
               />
               <span>mg</span>
             </label>
@@ -303,23 +303,23 @@ export function SipSleepGauge({
 
       {/* Compact Key Metrics Strip */}
       <div className="grid grid-cols-3 gap-2">
-        <div className="min-w-0 rounded-xl bg-[#FAF8F5] border border-[#7C9A82]/15 px-2.5 py-2">
-          <div className="text-[10px] text-[#666E68]">Active now</div>
-          <div className="text-base font-bold text-[#2A2E2B] tabular-nums">
+        <div className="min-w-0 rounded-xl nori-glass-inset px-2.5 py-2">
+          <div className="text-[10px] text-[var(--nori-muted)]">Active now</div>
+          <div className="text-base font-bold text-[var(--nori-ink)] tabular-nums">
             {assessment.currentMg}
-            <span className="text-[11px] font-medium text-[#666E68] ml-0.5">mg</span>
+            <span className="text-[11px] font-medium text-[var(--nori-muted)] ml-0.5">mg</span>
           </div>
         </div>
-        <div className="min-w-0 rounded-xl bg-[#FAF8F5] border border-[#7C9A82]/15 px-2.5 py-2">
-          <div className="text-[10px] text-[#666E68] truncate">At {targetBedtime}</div>
-          <div className="text-base font-bold text-[#2A2E2B] tabular-nums">
+        <div className="min-w-0 rounded-xl nori-glass-inset px-2.5 py-2">
+          <div className="text-[10px] text-[var(--nori-muted)] truncate">At {targetBedtime}</div>
+          <div className="text-base font-bold text-[var(--nori-ink)] tabular-nums">
             {assessment.bedtimeMg}
-            <span className="text-[11px] font-medium text-[#666E68] ml-0.5">mg</span>
+            <span className="text-[11px] font-medium text-[var(--nori-muted)] ml-0.5">mg</span>
           </div>
         </div>
-        <div className="min-w-0 rounded-xl bg-[#FAF8F5] border border-[#7C9A82]/15 px-2.5 py-2">
-          <div className="text-[10px] text-[#666E68] truncate">Last Safe Cup</div>
-          <div className="text-sm font-bold text-[#4E6B53] truncate">
+        <div className="min-w-0 rounded-xl nori-glass-inset px-2.5 py-2">
+          <div className="text-[10px] text-[var(--nori-muted)] truncate">Last Safe Cup</div>
+          <div className="text-sm font-bold text-[var(--nori-sage-ink)] truncate">
             {assessment.lastSafeCupLabel}
           </div>
         </div>
@@ -332,7 +332,7 @@ export function SipSleepGauge({
       </div>
 
       {/* Compact React JSX SVG Decay Curve */}
-      <div className="rounded-xl bg-[#FAF8F5] border border-[#7C9A82]/15 p-2.5">
+      <div className="rounded-xl nori-glass-inset p-2.5">
         <svg
           viewBox={`0 0 ${width} ${height}`}
           className="w-full h-auto overflow-visible"
@@ -351,7 +351,7 @@ export function SipSleepGauge({
           <text
             x={padLeft + 4}
             y={thresholdY - 4}
-            fill="#A9533E"
+            fill="var(--nori-peach-ink)"
             fontSize="9"
             fontWeight="600"
           >
@@ -370,7 +370,7 @@ export function SipSleepGauge({
           <text
             x={Math.min(width - 54, bedtimeX + 4)}
             y={padTop + 10}
-            fill="#4E6B53"
+            fill="var(--nori-sage-ink)"
             fontSize="9"
             fontWeight="600"
           >
@@ -382,11 +382,11 @@ export function SipSleepGauge({
             y1={padTop + plotH}
             x2={width - padRight}
             y2={padTop + plotH}
-            stroke="#C7D1C9"
+            stroke="var(--nori-border)"
             strokeWidth="1"
           />
 
-          {areaPath && <path d={areaPath} fill="#7C9A82" fillOpacity="0.16" />}
+          {areaPath && <path d={areaPath} fill="#7C9A82" fillOpacity="0.2" />}
           {linePath && (
             <path
               d={linePath}
@@ -403,21 +403,21 @@ export function SipSleepGauge({
             cy={bedtimeY}
             r="3.5"
             fill="#E08E79"
-            stroke="#FAF8F5"
-            strokeWidth="1.5"
+            stroke="var(--nori-ink)"
+            strokeWidth="1"
           />
 
-          <text x="2" y={padTop + 6} fill="#666E68" fontSize="9">
+          <text x="2" y={padTop + 6} fill="var(--nori-muted)" fontSize="9">
             {Math.round(maxMg)}mg
           </text>
-          <text x="8" y={padTop + plotH} fill="#666E68" fontSize="9">
+          <text x="8" y={padTop + plotH} fill="var(--nori-muted)" fontSize="9">
             0mg
           </text>
 
-          <text x={padLeft} y={height - 4} fill="#666E68" fontSize="9">
+          <text x={padLeft} y={height - 4} fill="var(--nori-muted)" fontSize="9">
             Now
           </text>
-          <text x={width - padRight - 42} y={height - 4} fill="#666E68" fontSize="9">
+          <text x={width - padRight - 42} y={height - 4} fill="var(--nori-muted)" fontSize="9">
             {curvePoints[curvePoints.length - 1]?.label ?? ''}
           </text>
         </svg>
@@ -427,11 +427,11 @@ export function SipSleepGauge({
       {caffeineLogs.length > 0 && (
         <div className="space-y-1">
           <div className="flex items-center justify-between text-[11px]">
-            <span className="font-semibold text-[#666E68]">Today&apos;s sips</span>
+            <span className="font-semibold text-[var(--nori-muted)]">Today&apos;s sips</span>
             <button
               type="button"
               onClick={onClearCaffeine}
-              className="font-medium text-[#666E68] hover:text-[#E08E79] cursor-pointer"
+              className="font-medium text-[var(--nori-muted)] hover:text-[#E08E79] cursor-pointer"
             >
               Clear all
             </button>
@@ -440,17 +440,17 @@ export function SipSleepGauge({
             {caffeineLogs.map((entry) => (
               <span
                 key={entry.id}
-                className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-[#FAF8F5] border border-[#7C9A82]/15 text-[11px] text-[#2A2E2B]"
+                className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg nori-glass-inset text-[11px]"
               >
                 <span className="font-medium">{entry.label}</span>
-                <span className="text-[#666E68]">
+                <span className="text-[var(--nori-muted)]">
                   {entry.mg}mg · {formatTimeShort(entry.consumedAt)}
                 </span>
                 <button
                   type="button"
                   aria-label={`Remove ${entry.label}`}
                   onClick={() => onRemoveCaffeine(entry.id)}
-                  className="text-[#8E9690] hover:text-[#E08E79] cursor-pointer"
+                  className="opacity-65 hover:text-[#E08E79] hover:opacity-100 cursor-pointer"
                 >
                   <Trash2 className="w-3 h-3" />
                 </button>
@@ -461,11 +461,11 @@ export function SipSleepGauge({
       )}
 
       {/* Collapsible & Customizable Evening Wind-Down Checklist */}
-      <div className="rounded-xl bg-[#FAF8F5] border border-[#7C9A82]/15">
+      <div className="rounded-xl nori-glass-inset">
         <button
           type="button"
           onClick={() => setShowChecklist((v) => !v)}
-          className="w-full px-3 py-2 flex items-center justify-between text-xs font-semibold text-[#2A2E2B] cursor-pointer"
+          className="w-full px-3 py-2 flex items-center justify-between text-xs font-semibold text-[var(--nori-ink)] cursor-pointer"
         >
           <span className="inline-flex items-center gap-1.5">
             <Moon className="w-3.5 h-3.5 text-[#7C9A82]" />
@@ -474,19 +474,19 @@ export function SipSleepGauge({
             </span>
           </span>
           {showChecklist ? (
-            <ChevronUp className="w-3.5 h-3.5 text-[#666E68]" />
+            <ChevronUp className="w-3.5 h-3.5 text-[var(--nori-muted)]" />
           ) : (
-            <ChevronDown className="w-3.5 h-3.5 text-[#666E68]" />
+            <ChevronDown className="w-3.5 h-3.5 text-[var(--nori-muted)]" />
           )}
         </button>
 
         {showChecklist && (
-          <div className="px-3 pb-3 space-y-2 border-t border-[#7C9A82]/12 pt-2">
+          <div className="px-3 pb-3 space-y-2 border-t border-[var(--nori-border)] pt-2">
             <div className="flex justify-end">
               <button
                 type="button"
                 onClick={onResetWindDownChecklist}
-                className="inline-flex items-center gap-1 text-[11px] font-medium text-[#666E68] hover:text-[#2A2E2B] cursor-pointer"
+                className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--nori-muted)] hover:text-[var(--nori-ink)] cursor-pointer"
               >
                 <RotateCcw className="w-3 h-3" />
                 Reset
@@ -499,20 +499,20 @@ export function SipSleepGauge({
                   key={item.id}
                   type="button"
                   onClick={() => onToggleWindDownItem(item.id)}
-                  className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-white border border-[#7C9A82]/12 hover:border-[#7C9A82]/35 text-left transition cursor-pointer"
+                  className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg nori-glass-control hover:border-[#7C9A82]/50 text-left transition cursor-pointer"
                 >
                   <span
                     className={`w-4 h-4 rounded-md border flex items-center justify-center shrink-0 transition ${
                       item.done
                         ? 'bg-[#7C9A82] border-[#7C9A82] text-white'
-                        : 'bg-[#FAF8F5] border-[#7C9A82]/35'
+                        : 'nori-glass-inset'
                     }`}
                   >
                     {item.done && <Check className="w-3 h-3" />}
                   </span>
                   <span
                     className={`text-xs ${
-                      item.done ? 'line-through text-[#8E9690]' : 'text-[#2A2E2B]'
+                      item.done ? 'line-through opacity-55' : 'text-[var(--nori-ink)]'
                     }`}
                   >
                     {item.label}
@@ -529,7 +529,7 @@ export function SipSleepGauge({
                   maxLength={80}
                   onChange={(e) => setNewChecklistLabel(e.target.value)}
                   placeholder="Add custom wind-down step..."
-                  className="flex-1 px-2.5 py-1 rounded-lg bg-white border border-[#7C9A82]/20 text-xs text-[#2A2E2B] focus:outline-none focus:ring-1 focus:ring-[#7C9A82]"
+                  className="flex-1 px-2.5 py-1 rounded-lg nori-glass-control text-xs focus:outline-none focus:ring-1 focus:ring-[#7C9A82]"
                 />
                 <button
                   type="submit"

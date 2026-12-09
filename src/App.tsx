@@ -903,11 +903,8 @@ export function App() {
         {/* Workspace Tools Dock (frosted glass over atmospheric background) */}
         <div
           ref={toolsRef}
-          className={`rounded-3xl p-3.5 sm:p-5 space-y-4 transition-all duration-500 text-[#2A2E2B] ${
-            activeScene.isDarkScene
-              ? 'bg-[#FAF8F5]/92 backdrop-blur-xl border border-white/30 shadow-2xl'
-              : 'bg-white/60 backdrop-blur-md border border-[#7C9A82]/15 shadow-sm'
-          }`}
+          data-scene-theme={activeScene.isDarkScene ? 'dark' : 'light'}
+          className="nori-glass-dock rounded-3xl p-3.5 sm:p-5 space-y-4 transition-all duration-500"
         >
           {/* Full Micro-Step Queue & Energy Strip */}
           <NudgeStrip

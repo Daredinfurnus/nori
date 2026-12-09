@@ -1,14 +1,34 @@
 @import "tailwindcss";
 
 @layer base {
-  :root {
+  :root,
+  [data-scene-theme="light"] {
     --nori-bg: #FAF8F5;
-    --nori-surface: #FFFFFF;
-    --nori-sage: #7C9A82;
-    --nori-sage-deep: #5E7D64;
-    --nori-peach: #E08E79;
+    --nori-dock: rgba(250, 248, 245, 0.54);
+    --nori-card: rgba(255, 255, 255, 0.56);
+    --nori-inset: rgba(250, 248, 245, 0.50);
+    --nori-control: rgba(255, 255, 255, 0.72);
+    --nori-border: rgba(124, 154, 130, 0.22);
+    --nori-glass-edge: rgba(255, 255, 255, 0.78);
     --nori-ink: #2A2E2B;
-    --nori-muted: #666E68;
+    --nori-muted: #5C655E;
+    --nori-sage-ink: #46634B;
+    --nori-peach-ink: #9E4934;
+    color-scheme: light;
+  }
+
+  [data-scene-theme="dark"] {
+    --nori-dock: rgba(14, 17, 16, 0.42);
+    --nori-card: rgba(255, 255, 255, 0.08);
+    --nori-inset: rgba(255, 255, 255, 0.06);
+    --nori-control: rgba(255, 255, 255, 0.12);
+    --nori-border: rgba(255, 255, 255, 0.17);
+    --nori-glass-edge: rgba(255, 255, 255, 0.24);
+    --nori-ink: #F5F4F0;
+    --nori-muted: rgba(245, 244, 240, 0.70);
+    --nori-sage-ink: #A9CBB0;
+    --nori-peach-ink: #F2B19F;
+    color-scheme: dark;
   }
 
   body {
@@ -16,6 +36,40 @@
     color: #2A2E2B;
     font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   }
+}
+
+.nori-glass-dock {
+  background: var(--nori-dock);
+  backdrop-filter: blur(28px) saturate(165%);
+  -webkit-backdrop-filter: blur(28px) saturate(165%);
+  border: 1px solid var(--nori-border);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 var(--nori-glass-edge);
+  color: var(--nori-ink);
+}
+
+.nori-glass-card {
+  background: var(--nori-card);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid var(--nori-border);
+  box-shadow:
+    0 8px 28px rgba(0, 0, 0, 0.08),
+    inset 0 1px 0 var(--nori-glass-edge);
+  color: var(--nori-ink);
+}
+
+.nori-glass-inset {
+  background: var(--nori-inset);
+  border: 1px solid var(--nori-border);
+  color: var(--nori-ink);
+}
+
+.nori-glass-control {
+  background: var(--nori-control);
+  border: 1px solid var(--nori-border);
+  color: var(--nori-ink);
 }
 
 /* Soft custom scrollbar for chat and lists */
@@ -27,9 +81,9 @@
   background: transparent;
 }
 .nori-scroll::-webkit-scrollbar-thumb {
-  background: rgba(124, 154, 130, 0.25);
+  background: rgba(124, 154, 130, 0.35);
   border-radius: 9999px;
 }
 .nori-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(124, 154, 130, 0.45);
+  background: rgba(124, 154, 130, 0.55);
 }

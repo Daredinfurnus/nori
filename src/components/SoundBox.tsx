@@ -65,27 +65,27 @@ export function SoundBox({
   };
 
   return (
-    <div className="rounded-xl bg-[#FAF8F5] border border-[#7C9A82]/20 p-3 space-y-2.5">
+    <div className="rounded-xl nori-glass-inset p-3 space-y-2.5">
       {/* Sound Box Header + Tabs */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1.5">
           <Volume2 className="w-3.5 h-3.5 text-[#7C9A82]" />
-          <span className="text-xs font-bold text-[#2A2E2B]">Nori Sound Box</span>
+          <span className="text-xs font-bold text-[var(--nori-ink)]">Nori Sound Box</span>
           {ambientSound !== 'off' && (
-            <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[#7C9A82]/15 text-[#4E6B53] font-medium">
+            <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[#7C9A82]/20 text-[var(--nori-sage-ink)] font-medium">
               {activeAmbient?.label}
             </span>
           )}
         </div>
 
-        <div className="inline-flex rounded-lg bg-white p-0.5 border border-[#7C9A82]/20">
+        <div className="inline-flex rounded-lg nori-glass-control p-0.5">
           <button
             type="button"
             onClick={() => setTab('study')}
             className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer ${
               tab === 'study'
                 ? 'bg-[#7C9A82] text-white'
-                : 'text-[#666E68] hover:text-[#2A2E2B]'
+                : 'text-[var(--nori-muted)] hover:text-[var(--nori-ink)]'
             }`}
           >
             Calming Study
@@ -96,7 +96,7 @@ export function SoundBox({
             className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer ${
               tab === 'dopamine'
                 ? 'bg-[#E08E79] text-white'
-                : 'text-[#666E68] hover:text-[#2A2E2B]'
+                : 'text-[var(--nori-muted)] hover:text-[var(--nori-ink)]'
             }`}
           >
             <Sparkles className="w-3 h-3" />
@@ -120,7 +120,7 @@ export function SoundBox({
                   className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-medium transition cursor-pointer border ${
                     active
                       ? 'bg-[#7C9A82] border-[#7C9A82] text-white shadow-2xs'
-                      : 'bg-white border-[#7C9A82]/20 text-[#555D57] hover:border-[#7C9A82]/50'
+                      : 'nori-glass-control text-[var(--nori-muted)] hover:border-[#7C9A82]/60'
                   }`}
                 >
                   <AmbientIcon id={opt.id} />
@@ -131,7 +131,7 @@ export function SoundBox({
           </div>
 
           <div className="flex items-center gap-2.5 pt-0.5">
-            <span className="text-[11px] text-[#666E68] shrink-0">
+            <span className="text-[11px] text-[var(--nori-muted)] shrink-0">
               {ambientSound === 'off' ? 'Master Vol' : activeAmbient?.description}
             </span>
             <input
@@ -144,7 +144,7 @@ export function SoundBox({
               className="flex-1 accent-[#7C9A82] cursor-pointer"
               aria-label="Sound Box volume"
             />
-            <span className="text-[11px] font-semibold text-[#2A2E2B] w-8 text-right tabular-nums">
+            <span className="text-[11px] font-semibold text-[var(--nori-ink)] w-8 text-right tabular-nums">
               {Math.round(ambientVolume * 100)}%
             </span>
           </div>
@@ -163,36 +163,36 @@ export function SoundBox({
                   title={fx.hint}
                   className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl border text-left transition cursor-pointer ${
                     pulsing
-                      ? 'bg-[#E08E79]/20 border-[#E08E79] text-[#8E3F2B] scale-[0.99]'
-                      : 'bg-white border-[#7C9A82]/20 hover:border-[#E08E79]/60 text-[#2A2E2B]'
+                      ? 'bg-[#E08E79]/25 border-[#E08E79] text-[var(--nori-peach-ink)] scale-[0.99]'
+                      : 'nori-glass-control hover:border-[#E08E79]/60'
                   }`}
                 >
                   <span className="text-[11px] font-semibold truncate">{fx.label}</span>
                   <Sparkles
                     className={`w-3 h-3 shrink-0 ${
-                      pulsing ? 'text-[#A9533E]' : 'text-[#E08E79]'
+                      pulsing ? 'text-[#E08E79]' : 'text-[#E08E79]'
                     }`}
                   />
                 </button>
               );
             })}
           </div>
-          <p className="text-[10px] text-[#666E68]">
+          <p className="text-[10px] text-[var(--nori-muted)]">
             Tap any sound for an instant zero-guilt micro-reward lift (100% Web Audio synthesized).
           </p>
         </div>
       )}
 
       {/* Chime & Alert Toggles Footer */}
-      <div className="flex flex-wrap items-center justify-between gap-1.5 pt-2 border-t border-[#7C9A82]/12">
+      <div className="flex flex-wrap items-center justify-between gap-1.5 pt-2 border-t border-[var(--nori-border)]">
         <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={onToggleChime}
             className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium border transition cursor-pointer ${
               chimeEnabled
-                ? 'bg-[#7C9A82]/12 border-[#7C9A82]/30 text-[#46634B]'
-                : 'bg-white border-[#7C9A82]/20 text-[#666E68]'
+                ? 'bg-[#7C9A82]/20 border-[#7C9A82]/35 text-[var(--nori-sage-ink)]'
+                : 'nori-glass-control text-[var(--nori-muted)]'
             }`}
           >
             {chimeEnabled ? <Bell className="w-3 h-3" /> : <BellOff className="w-3 h-3" />}
@@ -204,8 +204,8 @@ export function SoundBox({
             onClick={onToggleDopamineCues}
             className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium border transition cursor-pointer ${
               dopamineCuesEnabled
-                ? 'bg-[#E08E79]/15 border-[#E08E79]/35 text-[#8E3F2B]'
-                : 'bg-white border-[#7C9A82]/20 text-[#666E68]'
+                ? 'bg-[#E08E79]/20 border-[#E08E79]/40 text-[var(--nori-peach-ink)]'
+                : 'nori-glass-control text-[var(--nori-muted)]'
             }`}
           >
             <Sparkles className="w-3 h-3" />
@@ -217,17 +217,17 @@ export function SoundBox({
           <button
             type="button"
             onClick={onEnableBrowserAlerts}
-            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium bg-white border border-[#7C9A82]/25 hover:border-[#7C9A82] text-[#2A2E2B] transition cursor-pointer"
+            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium nori-glass-control hover:border-[#7C9A82] transition cursor-pointer"
           >
             <Bell className="w-3 h-3 text-[#E08E79]" />
             Browser alerts
           </button>
         )}
         {notificationPermission === 'granted' && (
-          <span className="text-[10px] font-medium text-[#4E6B53]">Alerts enabled</span>
+          <span className="text-[10px] font-medium text-[var(--nori-sage-ink)]">Alerts enabled</span>
         )}
         {notificationPermission === 'denied' && (
-          <span className="text-[10px] text-[#666E68]">Alerts blocked</span>
+          <span className="text-[10px] text-[var(--nori-muted)]">Alerts blocked</span>
         )}
       </div>
     </div>
