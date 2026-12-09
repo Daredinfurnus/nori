@@ -30,19 +30,19 @@ interface NoriPetProps {
 type PetMood = 'idle' | 'walk' | 'happy' | 'thinking' | 'focus' | 'sleep';
 
 const PET_QUIPS = [
-  'mew~',
-  'boop!',
-  'one tiny step!',
-  'you got this~',
-  'sprout power ✨',
-  'stay cozy!',
+  'boing~',
+  'squish!',
+  'one tiny step~',
+  'you got this!',
+  'mochi power ✨',
+  'stay cozy~',
   'hydrate check 💧',
 ];
 
 const SIGNAL_MESSAGES: Record<PetReactionKind, { mood: PetMood; bubble: string }> = {
   chat_reply: { mood: 'happy', bubble: 'ooh, got it!' },
   step_win: { mood: 'happy', bubble: 'crushed it! ✨' },
-  sprint_start: { mood: 'focus', bubble: 'focus mode 🍃' },
+  sprint_start: { mood: 'focus', bubble: 'headband on!' },
   sprint_done: { mood: 'happy', bubble: 'yay!! proud of u' },
   sip: { mood: 'happy', bubble: 'sip logged ☕' },
   swap: { mood: 'idle', bubble: 'nice reset~ 🌿' },
@@ -186,18 +186,21 @@ export function NoriPet({
     };
   }, [minimized, sleeping, isChatLoading, isSprintRunning, showBubble, triggerHappyJump]);
 
-  // Autonomous cozy wandering along the bottom of the window tab
+  // Slow, calm mochi bouncing across the bottom of the window tab
   useEffect(() => {
     if (minimized || sleeping || hovered || isChatLoading) return;
 
     const wanderInterval = setInterval(() => {
-      // Walk less often while user is actively focusing so it feels serene
+      // Hop less often while user is actively focusing so it stays serene
       if (isSprintRunning && Math.random() > 0.35) return;
 
       const current = posXRef.current;
-      const delta = (Math.random() > 0.5 ? 1 : -1) * (10 + Math.random() * 20);
-      const next = Math.min(86, Math.max(8, Math.round(current + delta)));
-      if (Math.abs(next - current) < 4) return;
+      const stepDistance = 5 + Math.random() * 7;
+      let next = current + (Math.random() > 0.5 ? 1 : -1) * stepDistance;
+      if (next < 8) next = current + stepDistance;
+      if (next > 86) next = current - stepDistance;
+      next = Math.min(86, Math.max(8, Math.round(next)));
+      if (Math.abs(next - current) < 3) return;
 
       setFacing(next >= current ? 'right' : 'left');
       setMood('walk');
@@ -206,8 +209,8 @@ export function NoriPet({
       if (walkStopTimerRef.current) clearTimeout(walkStopTimerRef.current);
       walkStopTimerRef.current = setTimeout(() => {
         setMood(isSprintRunning ? 'focus' : 'idle');
-      }, 2500);
-    }, 6200);
+      }, 6500);
+    }, 11500);
 
     return () => clearInterval(wanderInterval);
   }, [minimized, sleeping, hovered, isChatLoading, isSprintRunning]);
@@ -216,7 +219,7 @@ export function NoriPet({
     if (dopamineCuesEnabled) {
       playDopamineSound('tactile_pop', Math.min(0.28, soundVolume || 0.2));
     }
-    const quip = PET_QUIPS[Math.floor(Math.random() * PET_QUIPS.length)] ?? 'mew~';
+    const quip = PET_QUIPS[Math.floor(Math.random() * PET_QUIPS.length)] ?? 'boing~';
     triggerHappyJump(quip, 'happy', 1500);
   };
 
@@ -227,7 +230,7 @@ export function NoriPet({
           type="button"
           onClick={() => {
             setMinimized(false);
-            triggerHappyJump('im back! 🍃', 'happy');
+            triggerHappyJump('im back! 🍡', 'happy');
           }}
           className={`nori-btn-spring inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold backdrop-blur-md border shadow-md cursor-pointer ${
             isDarkScene
@@ -236,7 +239,7 @@ export function NoriPet({
           }`}
           title="Summon Mochi pet"
         >
-          <span aria-hidden="true">🌱</span>
+          <span aria-hidden="true">🍡</span>
           <span>Mochi</span>
         </button>
       </div>
@@ -260,7 +263,7 @@ export function NoriPet({
         className="relative w-16 pointer-events-auto"
         style={{
           left: `${posX}%`,
-          transition: 'left 2500ms cubic-bezier(0.37, 0, 0.63, 1)',
+          transition: 'left 6500ms cubic-bezier(0.37, 0, 0.63, 1)',
         }}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
@@ -350,192 +353,168 @@ export function NoriPet({
             }}
           >
             <svg
-              viewBox="0 0 64 64"
-              className="w-14 h-14 drop-shadow-[0_4px_8px_rgba(0,0,0,0.22)]"
+              viewBox="0 0 68 64"
+              className="w-15 h-14 drop-shadow-[0_4px_10px_rgba(0,0,0,0.22)]"
               aria-hidden="true"
             >
-              {/* Sprout Stem & Leaf */}
+              {/* Tied Study Headband Ribbon Tails (Fluttering Gently) */}
               <g className="nori-pet-leaf">
                 <path
-                  d="M32 16 C32 11, 34 8, 37 6"
-                  fill="none"
-                  stroke="#5E7D64"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
+                  d="M49 23 L61 15 L63 22 L51 26 Z"
+                  fill="#FFFDFB"
+                  stroke="#B87A9A"
+                  strokeWidth="1.9"
+                  strokeLinejoin="round"
                 />
                 <path
-                  d="M37 6 C43 4, 46 8, 41 11 C38 12.5, 35 10, 37 6 Z"
-                  fill="#7C9A82"
-                  stroke="#4E6B53"
-                  strokeWidth="1"
-                />
-                <path
-                  d="M33 9 C28 6, 25 9, 28 11.5 C30 13, 33 11, 33 9 Z"
-                  fill="#95B59B"
+                  d="M50 26 L63 27 L61 33 L49 29 Z"
+                  fill="#FFFDFB"
+                  stroke="#B87A9A"
+                  strokeWidth="1.9"
+                  strokeLinejoin="round"
                 />
               </g>
 
-              {/* Cute Cat Ears */}
+              {/* Soft Squishy Sakura-Pink Mochi Body */}
               <path
-                d="M17 26 L19 14 L27 21 Z"
-                fill="#FAF8F5"
-                stroke="#7C9A82"
-                strokeWidth="1.8"
+                d="M12 37 C12 21, 21 15, 33 15 C45 15, 54 21, 54 37 C54 48, 46 53, 33 53 C20 53, 12 48, 12 37 Z"
+                fill="#FFD8E6"
+                stroke="#B87A9A"
+                strokeWidth="2.1"
+              />
+
+              {/* Subtle Top Highlight */}
+              <ellipse
+                cx="26"
+                cy="20.5"
+                rx="7"
+                ry="2.3"
+                fill="#FFF5F8"
+                opacity="0.7"
+              />
+
+              {/* White Focus Headband (Hachimaki) */}
+              <path
+                d="M13 28.5 C21 20.5, 45 20.5, 53 28.5 L53.5 32.5 C44 26.8, 22 26.8, 12.5 32.5 Z"
+                fill="#FFFDFB"
+                stroke="#B87A9A"
+                strokeWidth="1.9"
                 strokeLinejoin="round"
               />
-              <path
-                d="M47 26 L45 14 L37 21 Z"
-                fill="#FAF8F5"
-                stroke="#7C9A82"
-                strokeWidth="1.8"
-                strokeLinejoin="round"
-              />
-              <path d="M19.5 23.5 L20.5 17.5 L24.5 21 Z" fill="#F2B8A8" />
-              <path d="M44.5 23.5 L43.5 17.5 L39.5 21 Z" fill="#F2B8A8" />
-
-              {/* Plump Mochi Body */}
-              <rect
-                x="13"
-                y="20"
-                width="38"
-                height="32"
-                rx="17"
-                fill="#FAF8F5"
-                stroke="#7C9A82"
-                strokeWidth="2"
+              {/* Headband Sun Dot */}
+              <circle
+                cx="33"
+                cy="25"
+                r="3.2"
+                fill={effectiveMood === 'focus' ? '#E05A47' : '#EA6B56'}
               />
 
-              {/* Soft Matcha Belly Patch */}
-              <ellipse cx="32" cy="44" rx="11" ry="6" fill="#E6EFE7" />
+              {/* Hatched Cute Blush Marks */}
+              <g stroke="#D98BA8" strokeWidth="1.5" strokeLinecap="round" opacity="0.85">
+                <line x1="17" y1="44.5" x2="18.8" y2="41.8" />
+                <line x1="19.5" y1="45" x2="21.3" y2="42.3" />
+                <line x1="22" y1="45" x2="23.8" y2="42.3" />
+                <line x1="42.2" y1="42.3" x2="44" y2="45" />
+                <line x1="44.7" y1="42.3" x2="46.5" y2="45" />
+                <line x1="47.2" y1="41.8" x2="49" y2="44.5" />
+              </g>
 
-              {/* Rosy Cheeks */}
-              <ellipse cx="20.5" cy="36.5" rx="3.2" ry="1.8" fill="#E08E79" opacity="0.65" />
-              <ellipse cx="43.5" cy="36.5" rx="3.2" ry="1.8" fill="#E08E79" opacity="0.65" />
-
-              {/* Eyes by Mood */}
+              {/* Big Kawaii Glossy Eyes by Mood */}
               {effectiveMood === 'sleep' || blinking ? (
                 <>
                   <path
-                    d="M21 32 Q24 34.5 27 32"
+                    d="M20.5 38 Q24 41 27.5 38"
                     fill="none"
-                    stroke="#2A2E2B"
-                    strokeWidth="2"
+                    stroke="#3C2924"
+                    strokeWidth="2.1"
                     strokeLinecap="round"
                   />
                   <path
-                    d="M37 32 Q40 34.5 43 32"
+                    d="M38.5 38 Q42 41 45.5 38"
                     fill="none"
-                    stroke="#2A2E2B"
-                    strokeWidth="2"
+                    stroke="#3C2924"
+                    strokeWidth="2.1"
                     strokeLinecap="round"
                   />
                 </>
               ) : effectiveMood === 'happy' ? (
                 <>
                   <path
-                    d="M21 33 Q24 29 27 33"
+                    d="M20.5 39.5 Q24 34.5 27.5 39.5"
                     fill="none"
-                    stroke="#2A2E2B"
-                    strokeWidth="2.1"
+                    stroke="#3C2924"
+                    strokeWidth="2.3"
                     strokeLinecap="round"
                   />
                   <path
-                    d="M37 33 Q40 29 43 33"
+                    d="M38.5 39.5 Q42 34.5 45.5 39.5"
                     fill="none"
-                    stroke="#2A2E2B"
-                    strokeWidth="2.1"
+                    stroke="#3C2924"
+                    strokeWidth="2.3"
                     strokeLinecap="round"
                   />
                 </>
-              ) : effectiveMood === 'focus' ? (
-                <>
-                  <circle cx="24" cy="32" r="2.6" fill="#2A2E2B" />
-                  <circle cx="40" cy="32" r="2.6" fill="#2A2E2B" />
-                  <circle cx="25" cy="31" r="0.9" fill="#FFFFFF" />
-                  <circle cx="41" cy="31" r="0.9" fill="#FFFFFF" />
-                  {/* Tiny round study glasses */}
-                  <circle
-                    cx="24"
-                    cy="32"
-                    r="5.2"
-                    fill="none"
-                    stroke="#5E7D64"
-                    strokeWidth="1.4"
-                  />
-                  <circle
-                    cx="40"
-                    cy="32"
-                    r="5.2"
-                    fill="none"
-                    stroke="#5E7D64"
-                    strokeWidth="1.4"
-                  />
-                  <line
-                    x1="29.2"
-                    y1="32"
-                    x2="34.8"
-                    y2="32"
-                    stroke="#5E7D64"
-                    strokeWidth="1.4"
-                  />
-                </>
-              ) : effectiveMood === 'thinking' ? (
-                <>
-                  <circle cx="24.5" cy="31.5" r="2.8" fill="#2A2E2B" />
-                  <circle cx="40.5" cy="31.5" r="2.8" fill="#2A2E2B" />
-                  <circle cx="25.5" cy="30.5" r="1" fill="#FFFFFF" />
-                  <circle cx="41.5" cy="30.5" r="1" fill="#FFFFFF" />
-                </>
               ) : (
                 <>
-                  <circle cx="24" cy="32" r="2.7" fill="#2A2E2B" />
-                  <circle cx="40" cy="32" r="2.7" fill="#2A2E2B" />
-                  <circle cx="25" cy="30.9" r="1" fill="#FFFFFF" />
-                  <circle cx="41" cy="30.9" r="1" fill="#FFFFFF" />
+                  {/* Left Big Glossy Eye */}
+                  <ellipse cx="24" cy="37.5" rx="4.1" ry="4.7" fill="#3C2924" />
+                  <circle cx="22.7" cy="35.6" r="1.6" fill="#FFFFFF" />
+                  <circle cx="25.6" cy="39.4" r="0.9" fill="#FFFFFF" />
+                  {/* Right Big Glossy Eye */}
+                  <ellipse cx="42" cy="37.5" rx="4.1" ry="4.7" fill="#3C2924" />
+                  <circle cx="40.7" cy="35.6" r="1.6" fill="#FFFFFF" />
+                  <circle cx="43.6" cy="39.4" r="0.9" fill="#FFFFFF" />
+                  {effectiveMood === 'focus' && (
+                    <>
+                      <circle
+                        cx="24"
+                        cy="37.5"
+                        r="6.2"
+                        fill="none"
+                        stroke="#7C9A82"
+                        strokeWidth="1.4"
+                      />
+                      <circle
+                        cx="42"
+                        cy="37.5"
+                        r="6.2"
+                        fill="none"
+                        stroke="#7C9A82"
+                        strokeWidth="1.4"
+                      />
+                      <line
+                        x1="30.2"
+                        y1="37.5"
+                        x2="35.8"
+                        y2="37.5"
+                        stroke="#7C9A82"
+                        strokeWidth="1.4"
+                      />
+                    </>
+                  )}
                 </>
               )}
 
-              {/* Cute Mouth */}
+              {/* Cute Tiny Triangle Mochi Mouth */}
               {effectiveMood === 'thinking' ? (
-                <circle cx="32" cy="37" r="1.6" fill="#2A2E2B" />
+                <circle cx="33" cy="42.2" r="1.6" fill="#B87A9A" />
               ) : effectiveMood === 'sleep' ? (
                 <path
-                  d="M30 37.5 Q32 39 34 37.5"
+                  d="M31 42.5 Q33 44 35 42.5"
                   fill="none"
-                  stroke="#2A2E2B"
-                  strokeWidth="1.5"
+                  stroke="#B87A9A"
+                  strokeWidth="1.6"
                   strokeLinecap="round"
                 />
               ) : (
                 <path
-                  d="M28.5 36.2 Q30.3 38.5 32 36.4 Q33.7 38.5 35.5 36.2"
-                  fill="none"
-                  stroke="#2A2E2B"
-                  strokeWidth="1.7"
-                  strokeLinecap="round"
+                  d="M31 41 L35 41 L33 43.8 Z"
+                  fill="#D687A8"
+                  stroke="#B87A9A"
+                  strokeWidth="1"
                   strokeLinejoin="round"
                 />
               )}
-
-              {/* Little Paws */}
-              <ellipse
-                cx="22"
-                cy="51.5"
-                rx="4.2"
-                ry="2.5"
-                fill="#FAF8F5"
-                stroke="#7C9A82"
-                strokeWidth="1.6"
-              />
-              <ellipse
-                cx="42"
-                cy="51.5"
-                rx="4.2"
-                ry="2.5"
-                fill="#FAF8F5"
-                stroke="#7C9A82"
-                strokeWidth="1.6"
-              />
             </svg>
           </div>
         </button>
