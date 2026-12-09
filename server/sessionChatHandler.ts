@@ -130,8 +130,9 @@ function tryParseJsonObject(rawText: string): unknown {
   return JSON.parse(withoutFences);
 }
 
-async function callGroq(
+async function callGroqModel(
   apiKey: string,
+  model: string,
   userPrompt: string,
 ): Promise<SessionChatResponse | null> {
   const controller = new AbortController();
@@ -145,9 +146,9 @@ async function callGroq(
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'llama-3.1-8b-instant',
-        temperature: 0.4,
-        max_tokens: 450,
+        model,
+        temperature: 0.6,
+        max_tokens: 500,
         response_format: { type: 'json_object' },
         messages: [
           { role: 'system', content: SYSTEM_PROMPT },
@@ -169,6 +170,16 @@ async function callGroq(
   } finally {
     clearTimeout(timer);
   }
+}
+
+async function callGroq(
+  apiKey: string,
+  userPrompt: string,
+): Promise<SessionChatResponse | null> {
+  return (
+    (await callGroqModel(apiKey, 'openai/gpt-oss-20b', userPrompt)) ??
+    (await callGroqModel(apiKey, 'qwen/qwen3.8-27b', userPrompt))
+  );
 }
 
 async function callGeminiModel(
@@ -227,8 +238,8 @@ async function callGemini(
   userPrompt: string,
 ): Promise<SessionChatResponse | null> {
   return (
-    (await callGeminiModel(apiKey, 'gemini-2.5-flash', userPrompt)) ??
-    (await callGeminiModel(apiKey, 'gemini-2.0-flash', userPrompt))
+    (await callGeminiModel(apiKey, 'gemini-flash-latest', userPrompt)) ??
+    (await callGeminiModel(apiKey, 'gemini-3.1-flash-lite', userPrompt))
   );
 }
 
