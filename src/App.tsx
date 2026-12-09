@@ -682,6 +682,24 @@ export function App() {
     }));
   }, []);
 
+  const handleAddWindDownItem = useCallback((label: string) => {
+    const clean = sanitizePlainText(label, 80);
+    if (!clean) return;
+    setWorkspace((prev) => {
+      if (prev.windDownChecklist.length >= 6) return prev;
+      if (prev.windDownChecklist.some((item) => item.label.toLowerCase() === clean.toLowerCase())) {
+        return prev;
+      }
+      return {
+        ...prev,
+        windDownChecklist: [
+          ...prev.windDownChecklist,
+          { id: makeId('wd'), label: clean, done: false },
+        ],
+      };
+    });
+  }, []);
+
   const handleResetWindDownChecklist = useCallback(() => {
     setWorkspace((prev) => ({
       ...prev,
@@ -798,7 +816,7 @@ export function App() {
         onResetWorkspace={handleResetWorkspace}
       />
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-3.5 space-y-3.5">
         {/* Energy-Matched 3-Minute Nudge Strip */}
         <NudgeStrip
           energyLevel={workspace.energyLevel}
@@ -813,9 +831,9 @@ export function App() {
           onOpenSwapDrawer={() => setSwapDrawerOpen(true)}
         />
 
-        {/* Responsive 2-column Workspace */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <div className="lg:col-span-6 space-y-5">
+        {/* Responsive Space-Conscious 2-column Workspace */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <div className="lg:col-span-6 space-y-4">
             <SessionBuilderChat
               messages={workspace.chatHistory}
               isLoading={chatLoading}
@@ -823,20 +841,16 @@ export function App() {
               onApplyPatch={handleApplyPatch}
             />
 
-            <SipSleepGauge
-              caffeineLogs={workspace.caffeineLogs}
-              targetBedtime={workspace.targetBedtime}
-              windDownChecklist={workspace.windDownChecklist}
-              onAddCaffeine={handleAddCaffeine}
-              onRemoveCaffeine={handleRemoveCaffeine}
-              onClearCaffeine={handleClearCaffeine}
-              onChangeBedtime={handleChangeBedtime}
-              onToggleWindDownItem={handleToggleWindDownItem}
-              onResetWindDownChecklist={handleResetWindDownChecklist}
+            <ParkingLotCard
+              items={workspace.parkingLot}
+              onAddItem={handleAddParkingItem}
+              onToggleDone={handleToggleParkingItem}
+              onDeleteItem={handleDeleteParkingItem}
+              onPromoteToNudge={handlePromoteParkingToNudge}
             />
           </div>
 
-          <div className="lg:col-span-6 space-y-5">
+          <div className="lg:col-span-6 space-y-4">
             <CozySprintRoom
               mode={timerMode}
               rewardLabel={rewardLabel}
@@ -871,12 +885,17 @@ export function App() {
               onSendCheers={handleSendCheers}
             />
 
-            <ParkingLotCard
-              items={workspace.parkingLot}
-              onAddItem={handleAddParkingItem}
-              onToggleDone={handleToggleParkingItem}
-              onDeleteItem={handleDeleteParkingItem}
-              onPromoteToNudge={handlePromoteParkingToNudge}
+            <SipSleepGauge
+              caffeineLogs={workspace.caffeineLogs}
+              targetBedtime={workspace.targetBedtime}
+              windDownChecklist={workspace.windDownChecklist}
+              onAddCaffeine={handleAddCaffeine}
+              onRemoveCaffeine={handleRemoveCaffeine}
+              onClearCaffeine={handleClearCaffeine}
+              onChangeBedtime={handleChangeBedtime}
+              onToggleWindDownItem={handleToggleWindDownItem}
+              onAddWindDownItem={handleAddWindDownItem}
+              onResetWindDownChecklist={handleResetWindDownChecklist}
             />
           </div>
         </div>
@@ -891,7 +910,7 @@ export function App() {
         onDoSwap={handleDoSwap}
       />
 
-      <footer className="max-w-6xl w-full mx-auto px-4 sm:px-6 py-4 text-center text-xs text-[#666E68]">
+      <footer className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-3 text-center text-xs text-[#666E68]">
         Nori keeps your notes &amp; session history private in your browser by default. Take one tiny step at a time.
       </footer>
     </div>

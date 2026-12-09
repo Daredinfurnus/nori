@@ -358,28 +358,28 @@ export function SessionBuilderChat({
 
   return (
     <section className="bg-white rounded-2xl border border-[#7C9A82]/18 shadow-sm flex flex-col overflow-hidden">
-      <div className="px-5 py-4 border-b border-[#7C9A82]/12 flex items-center justify-between gap-3">
+      <div className="px-4 py-3 border-b border-[#7C9A82]/12 flex items-center justify-between gap-2.5">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-[#7C9A82]/15 text-[#5E7D64] flex items-center justify-center">
+          <div className="w-7 h-7 rounded-xl bg-[#7C9A82]/15 text-[#5E7D64] flex items-center justify-center">
             <Sparkles className="w-4 h-4" />
           </div>
           <div>
             <h2 className="text-sm font-bold text-[#2A2E2B]">Nori AI Session Builder</h2>
-            <p className="text-xs text-[#666E68]">
-              Brain-dump your energy, time, task &amp; drinks—Nori shapes your session
+            <p className="text-[11px] text-[#666E68]">
+              Chat naturally or brain-dump your time, energy &amp; drinks
             </p>
           </div>
         </div>
       </div>
 
       {/* Quick Starter Chips */}
-      <div className="px-4 pt-3 pb-1 flex flex-wrap gap-1.5">
+      <div className="px-3.5 pt-2.5 pb-1 flex flex-wrap gap-1.5">
         {EXAMPLE_PROMPTS.map((sample, idx) => (
           <button
             key={idx}
             type="button"
             onClick={() => setInput(sample)}
-            className="text-left text-[11px] px-2.5 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-[#7C9A82]/12 border border-[#7C9A82]/15 text-[#4A524C] transition cursor-pointer line-clamp-1 max-w-full"
+            className="text-left text-[11px] px-2.5 py-1 rounded-xl bg-[#FAF8F5] hover:bg-[#7C9A82]/12 border border-[#7C9A82]/15 text-[#4A524C] transition cursor-pointer line-clamp-1 max-w-full"
             title={sample}
           >
             {idx === 0 ? 'Exhausted + lab report + chai + 11:30 PM' : idx === 1 ? 'Steady 25m notes + matcha' : 'Locked in 45m coding'}
@@ -390,7 +390,7 @@ export function SessionBuilderChat({
       {/* Chat Messages */}
       <div
         ref={scrollRef}
-        className="nori-scroll px-4 py-3 space-y-3 max-h-[420px] min-h-[240px] overflow-y-auto"
+        className="nori-scroll px-3.5 py-2.5 space-y-2.5 max-h-[300px] min-h-[185px] overflow-y-auto"
       >
         {messages.map((msg) => (
           <div
@@ -445,7 +445,7 @@ export function SessionBuilderChat({
       {/* Input Form */}
       <form
         onSubmit={(e) => void handleSubmit(e)}
-        className="p-3.5 border-t border-[#7C9A82]/12 bg-[#FAF8F5]/60 flex flex-col gap-1.5"
+        className="p-3 border-t border-[#7C9A82]/12 bg-[#FAF8F5]/60 flex flex-col gap-1"
       >
         <div className="flex items-end gap-2">
           <textarea
@@ -459,17 +459,17 @@ export function SessionBuilderChat({
                 void handleSubmit(e);
               }
             }}
-            placeholder="e.g. Exhausted after lectures, 30 mins before dinner, need to start my lab report, had chai 2 hrs ago, sleeping at 11:30 PM..."
-            className="flex-1 resize-none rounded-xl bg-white border border-[#7C9A82]/25 px-3 py-2 text-sm text-[#2A2E2B] placeholder:text-[#8E9690] focus:outline-none focus:ring-2 focus:ring-[#7C9A82]/40"
+            placeholder="Say hi, ask a question, or brain-dump your task, time & drinks..."
+            className="flex-1 resize-none rounded-xl bg-white border border-[#7C9A82]/25 px-3 py-1.5 text-xs sm:text-sm text-[#2A2E2B] placeholder:text-[#8E9690] focus:outline-none focus:ring-2 focus:ring-[#7C9A82]/40"
           />
           <button
             type="submit"
             disabled={!input.trim() || isLoading}
             aria-label="Send message to Nori"
-            className="h-10 px-4 rounded-xl bg-[#7C9A82] hover:bg-[#6A8870] disabled:opacity-45 disabled:cursor-not-allowed text-white font-semibold text-sm inline-flex items-center gap-1.5 transition cursor-pointer shrink-0"
+            className="h-9 px-3.5 rounded-xl bg-[#7C9A82] hover:bg-[#6A8870] disabled:opacity-45 disabled:cursor-not-allowed text-white font-semibold text-xs sm:text-sm inline-flex items-center gap-1.5 transition cursor-pointer shrink-0"
           >
-            <Send className="w-4 h-4" />
-            <span className="hidden sm:inline">Build</span>
+            <Send className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Send</span>
           </button>
         </div>
         <div className="flex items-center justify-between text-[11px] text-[#666E68] px-1">

@@ -31,16 +31,16 @@ export function ParkingLotCard({
   const openCount = items.filter((i) => !i.done).length;
 
   return (
-    <section className="bg-white rounded-2xl border border-[#7C9A82]/18 shadow-sm p-5 space-y-3.5">
+    <section className="bg-white rounded-2xl border border-[#7C9A82]/18 shadow-sm p-4 space-y-2.5">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-[#7C9A82]/12 text-[#5E7D64] flex items-center justify-center">
-            <Inbox className="w-4 h-4" />
+          <div className="w-7 h-7 rounded-xl bg-[#7C9A82]/12 text-[#5E7D64] flex items-center justify-center">
+            <Inbox className="w-3.5 h-3.5" />
           </div>
           <div>
-            <h2 className="text-sm font-bold text-[#2A2E2B]">Parking Lot — Rabbit-Hole Catcher</h2>
-            <p className="text-xs text-[#666E68]">
-              Park random mid-sprint urges so you don&apos;t open 10 tabs
+            <h2 className="text-sm font-bold text-[#2A2E2B]">Parking Lot</h2>
+            <p className="text-[11px] text-[#666E68]">
+              Park random mid-sprint urges so you don&apos;t tab-hop
             </p>
           </div>
         </div>

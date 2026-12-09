@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   Play,
   Pause,
@@ -16,6 +17,8 @@ import {
   X,
   Shuffle,
   Clock,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 import type { ChimeKind } from '../lib/chimeAudio.ts';
 import { PLANNED_BREAK_PRESETS } from '../lib/detox.ts';
@@ -102,6 +105,7 @@ export function CozySprintRoom({
   onOpenSwapDrawer,
   onSendCheers,
 }: CozySprintRoomProps) {
+  const [showRoom, setShowRoom] = useState(false);
   const progress =
     totalSeconds > 0 ? Math.min(1, Math.max(0, (totalSeconds - secondsLeft) / totalSeconds)) : 0;
   const remainingMinutes = Math.max(1, Math.ceil(secondsLeft / 60));
@@ -113,7 +117,7 @@ export function CozySprintRoom({
   ];
 
   return (
-    <section className="bg-white rounded-2xl border border-[#7C9A82]/18 shadow-sm p-5 space-y-5">
+    <section className="bg-white rounded-2xl border border-[#7C9A82]/18 shadow-sm p-4 space-y-3">
       {/* Timer Header + Mode Toggle */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -209,10 +213,10 @@ export function CozySprintRoom({
       )}
 
       {/* Countdown Card */}
-      <div className="rounded-2xl bg-[#FAF8F5] border border-[#7C9A82]/15 p-5 flex flex-col items-center text-center gap-4">
-        <div className="w-full max-w-xs space-y-2">
+      <div className="rounded-xl bg-[#FAF8F5] border border-[#7C9A82]/15 p-3.5 flex flex-col items-center text-center gap-3">
+        <div className="w-full max-w-xs space-y-1.5">
           <div
-            className="text-5xl font-bold tracking-tight text-[#2A2E2B] tabular-nums"
+            className="text-4xl font-bold tracking-tight text-[#2A2E2B] tabular-nums"
             aria-live="polite"
           >
             {formatMMSS(secondsLeft)}
@@ -282,12 +286,12 @@ export function CozySprintRoom({
       </div>
 
       {/* Planned Scroll / Guilt-Free Reward Window */}
-      <div className="rounded-2xl bg-[#FAF8F5] border border-[#7C9A82]/15 p-3.5 space-y-2.5">
+      <div className="rounded-xl bg-[#FAF8F5] border border-[#7C9A82]/15 p-3 space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
             <Clock className="w-3.5 h-3.5 text-[#E08E79]" />
             <span className="text-xs font-bold text-[#2A2E2B]">
-              Planned Scroll / Guilt-Free Window
+              Planned Scroll / Guilt-Free Break
             </span>
           </div>
           {plannedBreakArmedMinutes !== null && (
@@ -301,19 +305,15 @@ export function CozySprintRoom({
           )}
         </div>
 
-        <p className="text-[11px] text-[#666E68]">
-          Instead of fighting an all-or-nothing ban, take a conscious break right now or queue one for after this sprint.
-        </p>
-
         <div className="flex flex-wrap items-center gap-1.5">
           {PLANNED_BREAK_PRESETS.map((mins) => (
             <button
               key={`now-${mins}`}
               type="button"
               onClick={() => onStartPlannedBreakNow(mins)}
-              className="px-2.5 py-1.5 rounded-xl bg-white border border-[#7C9A82]/25 hover:border-[#E08E79] text-[11px] font-semibold text-[#2A2E2B] transition cursor-pointer"
+              className="px-2.5 py-1 rounded-lg bg-white border border-[#7C9A82]/25 hover:border-[#E08E79] text-[11px] font-semibold text-[#2A2E2B] transition cursor-pointer"
             >
-              Start {mins}m now
+              {mins}m now
             </button>
           ))}
           {PLANNED_BREAK_PRESETS.map((mins) => (
@@ -323,20 +323,20 @@ export function CozySprintRoom({
               onClick={() =>
                 onArmPlannedBreak(plannedBreakArmedMinutes === mins ? null : mins)
               }
-              className={`px-2.5 py-1.5 rounded-xl border text-[11px] font-medium transition cursor-pointer ${
+              className={`px-2.5 py-1 rounded-lg border text-[11px] font-medium transition cursor-pointer ${
                 plannedBreakArmedMinutes === mins
                   ? 'bg-[#E08E79]/15 border-[#E08E79] text-[#8E3F2B]'
                   : 'bg-[#FAF8F5] border-[#7C9A82]/20 text-[#555D57] hover:border-[#7C9A82]'
               }`}
             >
-              {mins}m after sprint
+              {mins}m later
             </button>
           ))}
         </div>
       </div>
 
       {/* Web Audio Ambient Sound Mixer */}
-      <div className="rounded-2xl bg-[#FAF8F5] border border-[#7C9A82]/15 p-3.5 space-y-2.5">
+      <div className="rounded-xl bg-[#FAF8F5] border border-[#7C9A82]/15 p-3 space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2A2E2B]">
             <Volume2 className="w-3.5 h-3.5 text-[#7C9A82]" />
@@ -418,85 +418,94 @@ export function CozySprintRoom({
         </div>
       </div>
 
-      {/* Cozy Study Room */}
-      <div className="space-y-2.5">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-1.5">
-            <Users className="w-4 h-4 text-[#7C9A82]" />
-            <h3 className="text-xs font-bold uppercase tracking-wide text-[#666E68]">
-              Cozy Study Room ({roomMates.length + 1} here)
-            </h3>
-          </div>
-          <span className="text-[11px] text-[#666E68]">Silent body-doubling</span>
-        </div>
+      {/* Collapsible Cozy Study Room */}
+      <div className="rounded-xl bg-[#FAF8F5] border border-[#7C9A82]/15">
+        <button
+          type="button"
+          onClick={() => setShowRoom((v) => !v)}
+          className="w-full px-3 py-2 flex items-center justify-between text-xs font-semibold text-[#2A2E2B] cursor-pointer"
+        >
+          <span className="inline-flex items-center gap-1.5">
+            <Users className="w-3.5 h-3.5 text-[#7C9A82]" />
+            <span>Cozy Study Room ({roomMates.length + 1})</span>
+            <span className="text-[10px] font-normal text-[#666E68]">· Local placeholder</span>
+          </span>
+          {showRoom ? (
+            <ChevronUp className="w-3.5 h-3.5 text-[#666E68]" />
+          ) : (
+            <ChevronDown className="w-3.5 h-3.5 text-[#666E68]" />
+          )}
+        </button>
 
-        <div className="space-y-2">
-          {/* Current User Row */}
-          <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-[#7C9A82]/10 border border-[#7C9A82]/25">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <span className="text-lg leading-none">{profile.avatar}</span>
-              <div className="min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-bold text-[#2A2E2B] truncate">
-                    {profile.nickname} (You)
-                  </span>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-white text-[#4E6B53] font-medium">
-                    {isRunning ? 'Sprinter active' : 'Getting cozy'}
-                  </span>
-                </div>
-                <p className="text-[11px] text-[#555D57] truncate">{goal}</p>
-              </div>
-            </div>
-            <div className="text-right shrink-0">
-              <span className="text-xs font-semibold text-[#4E6B53] tabular-nums">
-                {remainingMinutes}m left
-              </span>
-              <div className="text-[10px] text-[#666E68] capitalize">{energyLevel} energy</div>
-            </div>
-          </div>
-
-          {/* Room Companions */}
-          {roomMates.map((mate) => (
-            <div
-              key={mate.id}
-              className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-[#FAF8F5] border border-[#7C9A82]/12"
-            >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <span className="text-lg leading-none">{mate.avatar}</span>
+        {showRoom && (
+          <div className="px-3 pb-3 pt-1.5 space-y-1.5 border-t border-[#7C9A82]/12">
+            {/* Current User Row */}
+            <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#7C9A82]/10 border border-[#7C9A82]/25">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="text-base leading-none">{profile.avatar}</span>
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-semibold text-[#2A2E2B] truncate">
-                      {mate.name}
+                    <span className="text-xs font-bold text-[#2A2E2B] truncate">
+                      {profile.nickname} (You)
                     </span>
-                    <span className="text-[10px] text-[#666E68] tabular-nums">
-                      · {mate.remainingMinutes}m left
+                    <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-white text-[#4E6B53] font-medium">
+                      {isRunning ? 'Active' : 'Ready'}
                     </span>
                   </div>
-                  <p className="text-[11px] text-[#666E68] truncate">{mate.taskLabel}</p>
+                  <p className="text-[11px] text-[#555D57] truncate">{goal}</p>
                 </div>
               </div>
-
-              <button
-                type="button"
-                disabled={Boolean(mate.cheeredByMe)}
-                onClick={() => onSendCheers(mate.id)}
-                className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold transition shrink-0 border ${
-                  mate.cheeredByMe
-                    ? 'bg-[#E08E79]/15 border-[#E08E79]/40 text-[#9E4934] cursor-default'
-                    : 'bg-white border-[#7C9A82]/20 text-[#2A2E2B] hover:border-[#E08E79]/50 cursor-pointer'
-                }`}
-              >
-                <Heart
-                  className={`w-3 h-3 ${
-                    mate.cheeredByMe ? 'fill-[#E08E79] text-[#E08E79]' : 'text-[#E08E79]'
-                  }`}
-                />
-                <span>{mate.cheeredByMe ? 'Cheered' : 'Send Cheers'}</span>
-                <span className="text-[10px] opacity-80">({mate.cheersCount})</span>
-              </button>
+              <div className="text-right shrink-0">
+                <span className="text-xs font-semibold text-[#4E6B53] tabular-nums">
+                  {remainingMinutes}m left
+                </span>
+                <div className="text-[10px] text-[#666E68] capitalize">{energyLevel}</div>
+              </div>
             </div>
-          ))}
-        </div>
+
+            {/* Room Companions */}
+            {roomMates.map((mate) => (
+              <div
+                key={mate.id}
+                className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-[#7C9A82]/12"
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="text-base leading-none">{mate.avatar}</span>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs font-semibold text-[#2A2E2B] truncate">
+                        {mate.name}
+                      </span>
+                      <span className="text-[10px] text-[#666E68] tabular-nums">
+                        · {mate.remainingMinutes}m
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[#666E68] truncate">{mate.taskLabel}</p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  disabled={Boolean(mate.cheeredByMe)}
+                  onClick={() => onSendCheers(mate.id)}
+                  className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold transition shrink-0 border ${
+                    mate.cheeredByMe
+                      ? 'bg-[#E08E79]/15 border-[#E08E79]/40 text-[#9E4934] cursor-default'
+                      : 'bg-[#FAF8F5] border-[#7C9A82]/20 text-[#2A2E2B] hover:border-[#E08E79]/50 cursor-pointer'
+                  }`}
+                >
+                  <Heart
+                    className={`w-3 h-3 ${
+                      mate.cheeredByMe ? 'fill-[#E08E79] text-[#E08E79]' : 'text-[#E08E79]'
+                    }`}
+                  />
+                  <span>{mate.cheeredByMe ? 'Cheered' : 'Cheer'}</span>
+                  <span className="text-[10px] opacity-80">({mate.cheersCount})</span>
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

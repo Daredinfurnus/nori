@@ -70,7 +70,7 @@ export function HeaderBar({
 
   return (
     <header className="w-full border-b border-[#7C9A82]/15 bg-[#FAF8F5]/90 backdrop-blur-md sticky top-0 z-30">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-col gap-2.5 md:flex-row md:items-center md:justify-between">
         {/* Brand + Profile Pill */}
         <div className="flex items-center justify-between gap-3 min-w-0">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -182,7 +182,7 @@ export function HeaderBar({
 
       {/* Clipboard Fallback Bar (if clipboard permission is blocked) */}
       {fallbackSummary !== null && (
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 pb-3">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-2.5">
           <div className="bg-white rounded-2xl border border-[#7C9A82]/25 px-3.5 py-2.5 shadow-sm flex items-center gap-2">
             <span className="text-xs font-medium text-[#666E68] shrink-0">
               Select &amp; copy:
@@ -209,7 +209,7 @@ export function HeaderBar({
 
       {/* Inline Profile Editor Popover */}
       {editing && (
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 pb-3">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-2.5">
           <div className="bg-white rounded-2xl border border-[#7C9A82]/25 p-4 shadow-md flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="space-y-3 flex-1">
               <div>

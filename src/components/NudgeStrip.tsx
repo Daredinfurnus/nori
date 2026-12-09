@@ -89,15 +89,15 @@ export function NudgeStrip({
   };
 
   return (
-    <section className="bg-white rounded-2xl border border-[#7C9A82]/18 shadow-sm p-5 space-y-4">
+    <section className="bg-white rounded-2xl border border-[#7C9A82]/18 shadow-sm p-3.5 sm:p-4 space-y-3">
       {/* Header + Energy Selector */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
         <div>
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-[#E08E79]" />
             <h2 className="text-sm font-bold text-[#2A2E2B]">Energy-Matched 3-Minute Nudge Strip</h2>
           </div>
-          <p className="text-xs text-[#666E68] mt-0.5">{activeOption.hint}</p>
+          <p className="text-[11px] text-[#666E68] mt-0.5">{activeOption.hint}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Energy level selector">
@@ -135,63 +135,63 @@ export function NudgeStrip({
       </div>
 
       {/* Goal Input + Next Step Spotlight */}
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
-        <div className="md:col-span-5 flex flex-col justify-between bg-[#FAF8F5] rounded-2xl p-3.5 border border-[#7C9A82]/15">
-          <label className="text-[11px] font-semibold uppercase tracking-wide text-[#666E68] mb-1">
-            Current Focus Goal
-          </label>
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-stretch">
+        <div className="md:col-span-5 flex flex-col justify-between bg-[#FAF8F5] rounded-xl p-3 border border-[#7C9A82]/15">
+          <div className="flex items-center justify-between mb-1">
+            <label className="text-[10px] font-semibold uppercase tracking-wide text-[#666E68]">
+              Current Focus Goal
+            </label>
+            <span className="text-[10px] text-[#666E68]">
+              {completedCount}/{microSteps.length} done
+            </span>
+          </div>
           <input
             type="text"
             value={goal}
             maxLength={MAX_GOAL_CHARS}
             onChange={(e) => onChangeGoal(e.target.value)}
             placeholder="What are we gently starting?"
-            className="w-full bg-white rounded-xl border border-[#7C9A82]/20 px-3 py-2 text-sm font-medium text-[#2A2E2B] focus:outline-none focus:ring-2 focus:ring-[#7C9A82]/40"
+            className="w-full bg-white rounded-xl border border-[#7C9A82]/20 px-2.5 py-1.5 text-xs sm:text-sm font-medium text-[#2A2E2B] focus:outline-none focus:ring-2 focus:ring-[#7C9A82]/40"
           />
-          <span className="text-[11px] text-[#666E68] mt-2">
-            {completedCount} of {microSteps.length} tiny steps complete
-          </span>
         </div>
 
-        <div className="md:col-span-7 bg-[#FAF8F5] rounded-2xl p-3.5 border border-[#7C9A82]/20 flex flex-col justify-between gap-3">
+        <div className="md:col-span-7 bg-[#FAF8F5] rounded-xl p-3 border border-[#7C9A82]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           {nextActiveStep ? (
             <>
-              <div>
-                <span className="inline-block text-[11px] font-semibold uppercase tracking-wide text-[#5E7D64]">
+              <div className="min-w-0">
+                <span className="inline-block text-[10px] font-semibold uppercase tracking-wide text-[#5E7D64]">
                   Next Tiny Step
                 </span>
-                <p className="text-sm sm:text-base font-semibold text-[#2A2E2B] mt-1">
+                <p className="text-xs sm:text-sm font-semibold text-[#2A2E2B] mt-0.5">
                   {nextActiveStep.text}
                 </p>
-              </div>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <button
-                  type="button"
-                  onClick={handleCrush}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#7C9A82] hover:bg-[#6A8870] text-white text-xs sm:text-sm font-semibold transition shadow-xs cursor-pointer"
-                >
-                  <span>Crushed it</span>
-                  <ArrowRight className="w-4 h-4" />
-                  <span>Next tiny step</span>
-                </button>
                 {celebrating && (
-                  <span className="text-xs font-medium text-[#E08E79] animate-pulse">
+                  <span className="inline-block text-[11px] font-medium text-[#E08E79] animate-pulse mt-0.5">
                     Nice win! Keep it light.
                   </span>
                 )}
               </div>
+              <button
+                type="button"
+                onClick={handleCrush}
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#7C9A82] hover:bg-[#6A8870] text-white text-xs font-semibold transition shadow-xs cursor-pointer shrink-0"
+              >
+                <span>Crushed it</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+                <span>Next step</span>
+              </button>
             </>
           ) : (
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 py-2">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 w-full">
               <div>
-                <p className="text-sm font-semibold text-[#2A2E2B]">
+                <p className="text-xs sm:text-sm font-semibold text-[#2A2E2B]">
                   All queued tiny steps crushed!
                 </p>
-                <p className="text-xs text-[#666E68]">
-                  Take a warm breath, add another micro-step below, or ask Nori for the next block.
+                <p className="text-[11px] text-[#666E68]">
+                  Add another micro-step below or ask Nori for the next block.
                 </p>
               </div>
-              <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#7C9A82]/15 text-[#4E6B53] text-xs font-semibold shrink-0">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#7C9A82]/15 text-[#4E6B53] text-xs font-semibold shrink-0">
                 <Check className="w-3.5 h-3.5" /> Queue clear
               </span>
             </div>
