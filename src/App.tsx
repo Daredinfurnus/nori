@@ -8,6 +8,7 @@ import { DopamineSwapDrawer } from './components/DopamineSwapDrawer.tsx';
 import { ParkingLotCard } from './components/ParkingLotCard.tsx';
 import { SceneBackdrop } from './components/SceneBackdrop.tsx';
 import { HeroFocusStage } from './components/HeroFocusStage.tsx';
+import { NoriPet, type PetReactionKind, type PetSignal } from './components/NoriPet.tsx';
 import { getSceneForSound } from './lib/scenes.ts';
 import {
   computeUpdatedStreak,
@@ -107,10 +108,15 @@ export function App() {
   const [totalSeconds, setTotalSeconds] = useState(workspace.sprintMinutes * 60);
   const [isRunning, setIsRunning] = useState(false);
   const [completionBanner, setCompletionBanner] = useState<ChimeKind | 'reward_done' | null>(null);
+  const [petSignal, setPetSignal] = useState<PetSignal | null>(null);
   const completedRunRef = useRef(false);
   const endTimeMsRef = useRef<number | null>(null);
   const cheeredMateIdsRef = useRef<Set<string>>(new Set());
   const [roomMates, setRoomMates] = useState<StudyRoomMate[]>(INITIAL_ROOM_MATES);
+
+  const emitPetSignal = useCallback((kind: PetReactionKind, text?: string) => {
+    setPetSignal({ id: Date.now() + Math.random(), kind, text });
+  }, []);
 
   // Persist workspace to localStorage whenever it changes
   useEffect(() => {
@@ -187,6 +193,7 @@ export function App() {
         setSecondsLeft(5 * 60);
       }
       setCompletionBanner('focus_done');
+      emitPetSignal('sprint_done');
     } else if (timerMode === 'reward') {
       if (workspace.chimeEnabled) {
         playGentleChime('break_done', workspace.ambientVolume || 0.35);
@@ -313,6 +320,7 @@ export function App() {
             },
           ],
         }));
+        emitPetSignal('chat_reply', result.session_patch ? 'plan ready! ✨' : 'hehe noted~');
       } finally {
         setChatLoading(false);
       }
@@ -408,6 +416,7 @@ export function App() {
       if (workspace.dopamineCuesEnabled) {
         playDopamineSound('sparkle_win', workspace.ambientVolume || 0.35);
       }
+      emitPetSignal('step_win');
       setWorkspace((prev) => {
         const currentTarget = prev.microSteps.find((s) => s.id === stepId);
         if (!currentTarget || currentTarget.done) return prev;
@@ -478,7 +487,8 @@ export function App() {
     endTimeMsRef.current = Date.now() + activeSecs * 1000;
     setCompletionBanner(null);
     setIsRunning(true);
-  }, [isRunning, secondsLeft, timerMode, workspace.sprintMinutes]);
+    emitPetSignal('sprint_start');
+  }, [isRunning, secondsLeft, timerMode, workspace.sprintMinutes, emitPetSignal]);
 
   const handleResetTimer = useCallback(() => {
     completedRunRef.current = false;
@@ -591,6 +601,7 @@ export function App() {
     (option: DopamineSwapOption, mode: 'timer' | 'micro_step' | 'log_only') => {
       const safeMins = clampSwapMinutes(option.durationMinutes);
       setSwapDrawerOpen(false);
+      emitPetSignal('swap');
 
       if (mode === 'micro_step') {
         const clean = sanitizePlainText(option.title, MAX_MICRO_STEP_CHARS);
@@ -655,7 +666,8 @@ export function App() {
         ],
       };
     });
-  }, []);
+    emitPetSignal('note');
+  }, [emitPetSignal]);
 
   const handleToggleParkingItem = useCallback((id: string) => {
     setWorkspace((prev) => ({
@@ -754,7 +766,8 @@ export function App() {
         cheersSent: prev.momentum.cheersSent + 1,
       },
     }));
-  }, []);
+    emitPetSignal('cheers');
+  }, [emitPetSignal]);
 
   const handleAddCaffeine = useCallback(
     (drinkType: CaffeineDrinkType, label: string, mg: number, minutesAgo: number) => {
@@ -773,8 +786,9 @@ export function App() {
           ...prev.caffeineLogs,
         ].slice(0, 20),
       }));
+      emitPetSignal('sip');
     },
-    [],
+    [emitPetSignal],
   );
 
   const handleRemoveCaffeine = useCallback((id: string) => {
@@ -972,12 +986,21 @@ export function App() {
       />
 
       <footer
-        className={`relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 py-3 text-center text-xs ${
+        className={`relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 py-3 pb-14 text-center text-xs ${
           activeScene.isDarkScene ? 'text-[#FAF8F5]/70' : 'text-[#666E68]'
         }`}
       >
         Nori keeps your notes &amp; session history private in your browser by default. Take one tiny step at a time.
       </footer>
+
+      <NoriPet
+        isDarkScene={activeScene.isDarkScene}
+        isSprintRunning={isRunning && timerMode === 'focus'}
+        isChatLoading={chatLoading}
+        soundVolume={workspace.ambientVolume}
+        dopamineCuesEnabled={workspace.dopamineCuesEnabled}
+        signal={petSignal}
+      />
     </div>
   );
 }

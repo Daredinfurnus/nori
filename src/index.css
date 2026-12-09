@@ -162,6 +162,90 @@
   }
 }
 
+@keyframes nori-pet-idle {
+  0%, 100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  50% {
+    transform: translateY(-2px) scale(1.02, 0.98);
+  }
+}
+
+@keyframes nori-pet-walk {
+  0%, 100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  25% {
+    transform: translateY(-4px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(0) rotate(3deg);
+  }
+  75% {
+    transform: translateY(-4px) rotate(0deg);
+  }
+}
+
+@keyframes nori-pet-jump {
+  0% {
+    transform: translateY(0) scale(1.06, 0.92);
+  }
+  35% {
+    transform: translateY(-16px) scale(0.95, 1.07);
+  }
+  65% {
+    transform: translateY(-4px) scale(1.03, 0.97);
+  }
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+}
+
+@keyframes nori-pet-leaf {
+  0%, 100% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+}
+
+@keyframes nori-pet-heart {
+  0% {
+    opacity: 0;
+    transform: translateY(4px) scale(0.6);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-6px) scale(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-22px) scale(0.85);
+  }
+}
+
+.nori-pet-idle {
+  animation: nori-pet-idle 2.6s ease-in-out infinite;
+}
+
+.nori-pet-walk {
+  animation: nori-pet-walk 560ms ease-in-out infinite;
+}
+
+.nori-pet-jump {
+  animation: nori-pet-jump 540ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nori-pet-leaf {
+  transform-origin: 32px 15px;
+  animation: nori-pet-leaf 2.4s ease-in-out infinite;
+}
+
+.nori-pet-heart {
+  animation: nori-pet-heart 950ms ease-out forwards;
+}
+
 .nori-animate-pop {
   animation: nori-pop-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -220,6 +304,11 @@
   .nori-animate-float,
   .nori-animate-breathe,
   .nori-animate-ken-burns,
+  .nori-pet-idle,
+  .nori-pet-walk,
+  .nori-pet-jump,
+  .nori-pet-leaf,
+  .nori-pet-heart,
   .nori-typing-dot,
   .nori-hover-wiggle:hover .nori-wiggle-target,
   .nori-hover-wiggle:hover svg {
