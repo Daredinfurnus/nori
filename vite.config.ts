@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { handleSessionChat } from './server/sessionChatHandler.ts';
@@ -117,9 +117,24 @@ function noriApiPlugin(): Plugin {
   };
 }
 
-export default defineConfig({
-  plugins: [react(), tailwindcss(), noriApiPlugin()],
-  server: {
-    port: 5173,
-  },
+export default defineConfig(({ mode }) => {
+  // Load server-only env vars (.env / .env.local) into Node's process.env for /api/session-chat
+  // without exposing non-VITE_ secrets to the client bundle.
+  const serverEnv = loadEnv(mode, process.cwd(), '');
+  if (!process.env.GEMINI_API_KEY && serverEnv.GEMINI_API_KEY) {
+    process.env.GEMINI_API_KEY = serverEnv.GEMINI_API_KEY;
+  }
+  if (!process.env.GROQ_API_KEY && serverEnv.GROQ_API_KEY) {
+    process.env.GROQ_API_KEY = serverEnv.GROQ_API_KEY;
+  }
+  if (!process.env.TRUST_PROXY && serverEnv.TRUST_PROXY) {
+    process.env.TRUST_PROXY = serverEnv.TRUST_PROXY;
+  }
+
+  return {
+    plugins: [react(), tailwindcss(), noriApiPlugin()],
+    server: {
+      port: 5173,
+    },
+  };
 });

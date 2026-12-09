@@ -289,6 +289,10 @@ export function App() {
         ],
       }));
 
+      const recentHistory = workspace.chatHistory
+        .slice(-6)
+        .map((m) => ({ role: m.role, text: m.text }));
+
       setChatLoading(true);
       try {
         const result = await requestNoriSession({
@@ -296,6 +300,7 @@ export function App() {
           sessionId: workspace.profile.id,
           energyLevel: workspace.energyLevel,
           targetBedtime: workspace.targetBedtime,
+          history: recentHistory,
         });
 
         setWorkspace((prev) => ({
@@ -317,7 +322,7 @@ export function App() {
         setChatLoading(false);
       }
     },
-    [workspace.profile.id, workspace.energyLevel, workspace.targetBedtime],
+    [workspace.profile.id, workspace.energyLevel, workspace.targetBedtime, workspace.chatHistory],
   );
 
   const handleApplyPatch = useCallback(

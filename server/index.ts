@@ -4,6 +4,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { handleSessionChat } from './sessionChatHandler.ts';
 
+try {
+  // Load .env in standalone Node mode when present (Node 20.12+)
+  process.loadEnvFile?.();
+} catch {
+  // .env is optional
+}
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const distDir = path.resolve(__dirname, '../dist');
 const port = Number(process.env.PORT || 3000);

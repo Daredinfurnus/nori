@@ -7,6 +7,7 @@ export async function requestNoriSession(params: {
   sessionId: string;
   energyLevel: EnergyLevel;
   targetBedtime: string;
+  history?: Array<{ role: 'user' | 'nori'; text: string }>;
 }): Promise<SessionChatResponse> {
   const cleanMessage = sanitizePlainText(params.message, MAX_CHAT_MESSAGE_CHARS);
 
@@ -30,6 +31,7 @@ export async function requestNoriSession(params: {
       body: JSON.stringify({
         message: cleanMessage,
         sessionId: params.sessionId,
+        history: params.history?.slice(-6),
         context: {
           energyLevel: params.energyLevel,
           targetBedtime: params.targetBedtime,

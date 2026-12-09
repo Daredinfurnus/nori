@@ -30,39 +30,33 @@ const DRINK_TABLE: DrinkMatch[] = [
   { type: 'tea', mg: 40, keywords: ['green tea', 'black tea', 'oolong', 'tea'] },
 ];
 
-function detectEnergy(lower: string, fallback: EnergyLevel = 'medium'): EnergyLevel {
-  if (
-    /\b(exhausted|drained|tired|sleepy|burnt out|burned out|fried|foggy|low energy|sluggish|wiped|dead|overwhelmed|cant focus|can't focus)\b/.test(
-      lower,
-    )
-  ) {
-    return 'low';
-  }
-  if (
-    /\b(locked in|wired|energized|pumped|sharp|high energy|ready to crush|hyperfocused|motivated|great)\b/.test(
-      lower,
-    )
-  ) {
-    return 'high';
-  }
-  return fallback;
+const LOW_ENERGY_REGEX =
+  /\b(exhausted|drained|tired|sleepy|burnt out|burned out|fried|foggy|low energy|sluggish|wiped|dead|overwhelmed|cant focus|can't focus)\b/;
+const HIGH_ENERGY_REGEX =
+  /\b(locked in|wired|energized|pumped|sharp|high energy|ready to crush|hyperfocused|motivated|great)\b/;
+const DISTRACTION_REGEX =
+  /\b(doomscroll|scroll|distracted|restless|tab[\s-]*hop|tiktok|reels|youtube|procrastinat|cant focus|can't focus|bored|avoiding|stuck)\b/;
+
+function detectExplicitEnergy(lower: string): EnergyLevel | null {
+  if (LOW_ENERGY_REGEX.test(lower)) return 'low';
+  if (HIGH_ENERGY_REGEX.test(lower)) return 'high';
+  if (/\b(steady|medium energy|okay energy|alright)\b/.test(lower)) return 'medium';
+  return null;
 }
 
-function detectSprintMinutes(lower: string, energy: EnergyLevel): number {
-  const minMatch = /(\d{1,3})\s*(min|mins|minute|minutes)\b/.exec(lower);
+function detectExplicitMinutes(lower: string): number | null {
+  const minMatch = /(\d{1,3})\s*(min|mins|minute|minutes|m)\b/.exec(lower);
   if (minMatch) {
     return clampNumber(Number(minMatch[1]), MIN_SPRINT_MINUTES, MAX_SPRINT_MINUTES, 25);
   }
-  const hrMatch = /(\d+(?:\.\d+)?)\s*(hr|hrs|hour|hours)\b/.exec(lower);
+  const hrMatch = /(\d+(?:\.\d+)?)\s*(hr|hrs|hour|hours|h)\b/.exec(lower);
   if (hrMatch) {
     return clampNumber(Number(hrMatch[1]) * 60, MIN_SPRINT_MINUTES, MAX_SPRINT_MINUTES, 45);
   }
   if (/\bhalf an hour\b|\bhalf hour\b/.test(lower)) {
     return 30;
   }
-  if (energy === 'low') return 15;
-  if (energy === 'high') return 35;
-  return 25;
+  return null;
 }
 
 function detectMinutesAgo(segment: string): number {
@@ -101,7 +95,6 @@ function detectCaffeineEvent(lower: string): CaffeineEventPatch | undefined {
 }
 
 function detectBedtime(lower: string): string | undefined {
-  // Match phrases like "sleeping at 11:30 PM", "bed at 11pm", "sleep by 23:30"
   const contextMatch =
     /(?:sleep(?:ing)?|bed(?:time)?|wind\s*down|asleep)\s*(?:at|by|around)?\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b/.exec(
       lower,
@@ -124,7 +117,6 @@ function detectBedtime(lower: string): string | undefined {
   } else if (meridiem === 'am' && hour === 12) {
     hour = 0;
   } else if (!meridiem && contextMatch && hour >= 7 && hour <= 11) {
-    // "sleeping at 11" usually means 23:00
     hour += 12;
   }
 
@@ -132,11 +124,11 @@ function detectBedtime(lower: string): string | undefined {
   return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
 }
 
-function extractGoalLabel(raw: string): string {
+function extractExplicitGoalLabel(raw: string): string | null {
   const cleaned = sanitizePlainText(raw, 200);
   const taskPatterns = [
-    /(?:need to|have to|want to|gotta|trying to)\s+(?:(?:start|begin|finish|work on|write|study|do|tackle)\s+)?(?:my\s+|the\s+|a\s+)?([^,.!?]+)/i,
-    /(?:start(?:ing)?|finish(?:ing)?|work(?:ing)? on|write|study(?:ing)?)\s+(?:my\s+|the\s+|a\s+)?([^,.!?]+)/i,
+    /(?:need to|have to|want to|gotta|trying to|plan(?:ning)? to)\s+(?:(?:start|begin|finish|work on|write|study|do|tackle|organize|clean|prep|ship)\s+)?(?:my\s+|the\s+|a\s+)?([^,.!?]+)/i,
+    /(?:start(?:ing)?|finish(?:ing)?|work(?:ing)? on|write|writing|study(?:ing)?|organize|clean(?:ing)?|prep(?:ping)?|ship(?:ping)?)\s+(?:my\s+|the\s+|a\s+)?([^,.!?]+)/i,
     /(?:for|about)\s+(?:my\s+|the\s+)?([^,.!?]+)/i,
   ];
 
@@ -154,10 +146,14 @@ function extractGoalLabel(raw: string): string {
 
   if (/\blab report\b/i.test(cleaned)) return 'Lab report';
   if (/\bessay|paper\b/i.test(cleaned)) return 'Writing draft';
-  if (/\bexam|quiz|midterm|study\b/i.test(cleaned)) return 'Study review';
-  if (/\bcode|coding|bug|feature|project\b/i.test(cleaned)) return 'Focused build block';
+  if (/\bexam|quiz|midterm|study|homework|assignment|flashcard\b/i.test(cleaned)) {
+    return 'Study review';
+  }
+  if (/\bcode|coding|bug|feature|project|app\b/i.test(cleaned)) return 'Focused build block';
   if (/\binbox|email|emails\b/i.test(cleaned)) return 'Inbox triage';
-  return 'Gentle focus session';
+  if (/\bclean|tidy|laundry|room|desk\b/i.test(cleaned)) return 'Quick tidy-up';
+  if (/\bread|chapter|book|article\b/i.test(cleaned)) return 'Reading block';
+  return null;
 }
 
 function buildTailoredMicroSteps(goal: string, energy: EnergyLevel): string[] {
@@ -240,11 +236,7 @@ function buildTailoredMicroSteps(goal: string, energy: EnergyLevel): string[] {
 }
 
 function detectSuggestedSwap(lower: string, energy: EnergyLevel): SuggestedSwapPatch | undefined {
-  if (
-    /\b(doomscroll|scroll|distracted|restless|tab[\s-]*hop|tiktok|reels|youtube|procrastinat|cant focus|can't focus|bored)\b/.test(
-      lower,
-    )
-  ) {
+  if (DISTRACTION_REGEX.test(lower)) {
     if (energy === 'low') {
       return {
         title: '5 slow breaths away from screens + glass of water',
@@ -271,6 +263,14 @@ function detectParkingLotItem(raw: string): string | undefined {
   return candidate.length >= 3 ? candidate : undefined;
 }
 
+function pickVariant(seedText: string, options: string[]): string {
+  let hash = 0;
+  for (let i = 0; i < seedText.length; i++) {
+    hash = (hash * 31 + seedText.charCodeAt(i)) >>> 0;
+  }
+  return options[hash % options.length] ?? options[0];
+}
+
 export function buildDeterministicSessionReply(
   rawMessage: string,
   context?: { energyLevel?: EnergyLevel; targetBedtime?: string },
@@ -278,14 +278,105 @@ export function buildDeterministicSessionReply(
   const cleaned = sanitizePlainText(rawMessage, 600);
   const lower = cleaned.toLowerCase();
 
-  const energy = detectEnergy(lower, context?.energyLevel ?? 'medium');
-  const sprint_minutes = detectSprintMinutes(lower, energy);
+  const explicitEnergy = detectExplicitEnergy(lower);
+  const explicitMinutes = detectExplicitMinutes(lower);
   const caffeine_event = detectCaffeineEvent(lower);
-  const target_bedtime = detectBedtime(lower) ?? context?.targetBedtime;
-  const goal_label = extractGoalLabel(cleaned);
-  const micro_steps = buildTailoredMicroSteps(goal_label, energy);
-  const suggested_swap = detectSuggestedSwap(lower, energy);
+  const mentionedBedtime = detectBedtime(lower);
+  const explicitGoal = extractExplicitGoalLabel(cleaned);
+  const suggested_swap = detectSuggestedSwap(lower, explicitEnergy ?? context?.energyLevel ?? 'medium');
   const parking_lot_item = detectParkingLotItem(cleaned);
+
+  const hasSessionSignals = Boolean(
+    explicitEnergy ||
+      explicitMinutes !== null ||
+      caffeine_event ||
+      mentionedBedtime ||
+      explicitGoal ||
+      suggested_swap ||
+      parking_lot_item ||
+      /\b(session|sprint|focus|timer|plan|start)\b/.test(lower),
+  );
+
+  // 1. Conversational greetings (no forced sprint card)
+  if (
+    !hasSessionSignals &&
+    /^(hi|hey|hello|yo|sup|hiya|hola|howdy|good\s+(morning|afternoon|evening)|what'?s\s+up)\b/.test(
+      lower,
+    )
+  ) {
+    return {
+      reply: pickVariant(lower, [
+        "Hey there! Good to have you here. Tell me what you're working on, how your energy feels, or any coffee/chai you've had—and I'll build a gentle session for you.",
+        "Hi! Welcome in. Whenever you're ready, share one thing you'd like to start (even for 10 minutes) or ask me anything about focus, caffeine, or winding down.",
+      ]),
+      source: 'fallback',
+    };
+  }
+
+  // 2. Help / capabilities Q&A
+  if (
+    !hasSessionSignals &&
+    /\b(what can you do|how do you work|how does nori work|help|features|who are you)\b/.test(lower)
+  ) {
+    return {
+      reply:
+        "I'm Nori! Tell me your energy level, what you're trying to start, how much time you have, or what caffeinated drinks you've had, and I'll shape a sprint, micro-step queue, and wind-down curve. You can also ask for a Dopamine Swap or park side-thoughts in the Parking Lot.",
+      source: 'fallback',
+    };
+  }
+
+  // 3. Gratitude / small wins
+  if (
+    !hasSessionSignals &&
+    /\b(thanks|thank you|ty|appreciate it|awesome|cool|nice|great job)\b/.test(lower)
+  ) {
+    return {
+      reply: pickVariant(lower, [
+        "You're very welcome! Take things at a comfortable pace—I'm here whenever you want to shape the next block.",
+        'Anytime! Even tiny progress counts today. Let me know if you want another gentle nudge or a break timer.',
+      ]),
+      source: 'fallback',
+    };
+  }
+
+  // 4. General caffeine / sleep Q&A without a specific drink log
+  if (
+    !caffeine_event &&
+    !explicitGoal &&
+    /\b(caffeine|half[\s-]*life|insomnia|sleep|wind\s*down)\b/.test(lower)
+  ) {
+    return {
+      reply:
+        'Caffeine has roughly a 5-hour half-life, so half of a cup is still active 5 hours later. You can tap any drink in the Sip & Sleep gauge below and pick your bedtime to see your exact Last Safe Cup cutoff!',
+      source: 'fallback',
+    };
+  }
+
+  // 5. Short/casual/unclear chat with no actionable task/session cues -> friendly conversational prompt
+  if (!hasSessionSignals) {
+    return {
+      reply: pickVariant(lower, [
+        `I heard "${cleaned}"—want to tell me a bit more? Share how your energy feels right now or one small task you're eyeing, and we can turn it into an easy 10–25 minute start.`,
+        'I am listening! If you want a focus plan, tell me what you need to tackle and how tired or sharp you feel—or hit Dopamine Swap if you just need a 2-minute reset.',
+        'Got it! Whenever you want to kick off a session, just tell me the task, how many minutes you have, or any drinks/bedtime you want tracked.',
+      ]),
+      source: 'fallback',
+    };
+  }
+
+  // 6. Actionable session/task/mood/caffeine/bedtime response with structured session_patch
+  const energy = explicitEnergy ?? context?.energyLevel ?? 'medium';
+  const sprint_minutes =
+    explicitMinutes !== null
+      ? explicitMinutes
+      : energy === 'low'
+        ? 15
+        : energy === 'high'
+          ? 35
+          : 25;
+  const target_bedtime = mentionedBedtime ?? context?.targetBedtime;
+  const goal_label = explicitGoal ?? 'Gentle focus session';
+  const micro_steps = buildTailoredMicroSteps(goal_label, energy);
 
   const energyTone =
     energy === 'low'
@@ -295,17 +386,15 @@ export function buildDeterministicSessionReply(
         : `Got it! Let's ease into a steady ${sprint_minutes}-minute sprint on ${goal_label} with small, calm steps.`;
 
   const extraNote = caffeine_event
-    ? ` I've logged your ${caffeine_event.drink_type.replace('_', ' ')} and updated your wind-down curve${target_bedtime ? ` toward ${target_bedtime}` : ''}.`
+    ? ` I've logged your ${caffeine_event.drink_type.replace('_', ' ')} and updated your wind-down curve${mentionedBedtime ? ` toward ${mentionedBedtime}` : ''}.`
     : suggested_swap
       ? ` I also queued a gentle ${suggested_swap.duration_minutes}-minute swap if you want a quick reset first.`
-      : target_bedtime
-        ? ` I've also set your target bedtime to ${target_bedtime} so your wind-down gauge stays accurate.`
+      : mentionedBedtime
+        ? ` I've also set your target bedtime to ${mentionedBedtime} so your wind-down gauge stays accurate.`
         : ' Click Start Session whenever you feel ready—zero pressure.';
 
-  const reply = `${energyTone}${extraNote}`;
-
   return {
-    reply,
+    reply: `${energyTone}${extraNote}`,
     session_patch: normalizeSessionPatch({
       energy_level: energy,
       sprint_minutes,

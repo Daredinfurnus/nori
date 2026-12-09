@@ -60,7 +60,7 @@ export interface SessionPatch {
 
 export interface SessionChatResponse {
   reply: string;
-  session_patch: SessionPatch;
+  session_patch?: SessionPatch;
   source: 'gemini' | 'groq' | 'fallback';
 }
 

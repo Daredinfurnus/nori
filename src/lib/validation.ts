@@ -63,6 +63,15 @@ export const CaffeineDrinkTypeSchema = z.enum([
   'custom',
 ]);
 
+export const ChatHistoryItemSchema = z.object({
+  role: z.enum(['user', 'nori']),
+  text: z
+    .string()
+    .max(1000)
+    .transform((s) => sanitizePlainText(s, MAX_CHAT_MESSAGE_CHARS))
+    .refine((s) => s.length > 0),
+});
+
 export const SessionChatRequestSchema = z.object({
   message: z
     .string()
@@ -74,6 +83,7 @@ export const SessionChatRequestSchema = z.object({
     .max(80)
     .regex(/^[a-zA-Z0-9_-]*$/)
     .optional(),
+  history: z.array(ChatHistoryItemSchema).max(6).optional(),
   context: z
     .object({
       energyLevel: EnergyLevelSchema.optional(),
@@ -146,9 +156,9 @@ export const RawSessionPatchSchema = z.object({
 export const RawLLMSessionOutputSchema = z.object({
   reply: z
     .string()
-    .transform((s) => sanitizePlainText(s, 400))
+    .transform((s) => sanitizePlainText(s, 500))
     .refine((s) => s.length > 0, 'Reply cannot be empty'),
-  session_patch: RawSessionPatchSchema,
+  session_patch: RawSessionPatchSchema.optional().nullable(),
 });
 
 export function normalizeSessionPatch(patch: {
@@ -234,7 +244,9 @@ export function normalizeSessionChatResponse(
   if (!parsed.success) return null;
   return {
     reply: parsed.data.reply,
-    session_patch: normalizeSessionPatch(parsed.data.session_patch),
+    ...(parsed.data.session_patch
+      ? { session_patch: normalizeSessionPatch(parsed.data.session_patch) }
+      : {}),
     source,
   };
 }

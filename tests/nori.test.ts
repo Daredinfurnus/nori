@@ -80,17 +80,46 @@ describe('Deterministic sessionEngine', () => {
     const res = buildDeterministicSessionReply(prompt);
 
     expect(res.source).toBe('fallback');
-    expect(res.session_patch.energy_level).toBe('low');
-    expect(res.session_patch.sprint_minutes).toBe(30);
-    expect(res.session_patch.target_bedtime).toBe('23:30');
-    expect(res.session_patch.caffeine_event).toEqual({
+    expect(res.session_patch).toBeDefined();
+    expect(res.session_patch!.energy_level).toBe('low');
+    expect(res.session_patch!.sprint_minutes).toBe(30);
+    expect(res.session_patch!.target_bedtime).toBe('23:30');
+    expect(res.session_patch!.caffeine_event).toEqual({
       drink_type: 'chai',
       mg: 45,
       minutes_ago: 120,
     });
-    expect(res.session_patch.micro_steps.length).toBeGreaterThanOrEqual(1);
-    expect(res.session_patch.micro_steps.length).toBeLessThanOrEqual(4);
-    expect(res.session_patch.goal_label?.toLowerCase()).toContain('lab report');
+    expect(res.session_patch!.micro_steps.length).toBeGreaterThanOrEqual(1);
+    expect(res.session_patch!.micro_steps.length).toBeLessThanOrEqual(4);
+    expect(res.session_patch!.goal_label?.toLowerCase()).toContain('lab report');
+  });
+
+  it('responds conversationally to greetings, Q&A, and short off-topic inputs without repeating boilerplate', () => {
+    const hi = buildDeterministicSessionReply('hi there', {
+      energyLevel: 'high',
+      targetBedtime: '23:30',
+    });
+    expect(hi.session_patch).toBeUndefined();
+    expect(hi.reply).not.toContain('35-minute sprint');
+
+    const help = buildDeterministicSessionReply('what can you do?');
+    expect(help.session_patch).toBeUndefined();
+    expect(help.reply.toLowerCase()).toContain('nori');
+
+    const casual = buildDeterministicSessionReply('meh', {
+      energyLevel: 'high',
+      targetBedtime: '23:30',
+    });
+    expect(casual.session_patch).toBeUndefined();
+    expect(casual.reply).not.toBe(hi.reply);
+
+    const taskNoBedtime = buildDeterministicSessionReply('Need to study biology for 20 mins', {
+      energyLevel: 'medium',
+      targetBedtime: '23:30',
+    });
+    expect(taskNoBedtime.session_patch).toBeDefined();
+    expect(taskNoBedtime.session_patch!.sprint_minutes).toBe(20);
+    expect(taskNoBedtime.reply).not.toContain('set your target bedtime to 23:30');
   });
 });
 
@@ -128,14 +157,14 @@ describe('Security, bounds clamping, and API handler', () => {
     );
 
     expect(normalized).not.toBeNull();
-    expect(normalized!.session_patch.sprint_minutes).toBe(MAX_SPRINT_MINUTES);
-    expect(normalized!.session_patch.micro_steps.length).toBe(MAX_MICRO_STEPS);
-    expect(normalized!.session_patch.micro_steps[0].length).toBeLessThanOrEqual(
+    expect(normalized!.session_patch!.sprint_minutes).toBe(MAX_SPRINT_MINUTES);
+    expect(normalized!.session_patch!.micro_steps.length).toBe(MAX_MICRO_STEPS);
+    expect(normalized!.session_patch!.micro_steps[0].length).toBeLessThanOrEqual(
       MAX_MICRO_STEP_CHARS,
     );
-    expect(normalized!.session_patch.caffeine_event?.mg).toBe(MAX_CAFFEINE_MG);
-    expect(normalized!.session_patch.caffeine_event?.minutes_ago).toBe(1440);
-    expect(normalized!.session_patch.target_bedtime).toBe('23:15');
+    expect(normalized!.session_patch!.caffeine_event?.mg).toBe(MAX_CAFFEINE_MG);
+    expect(normalized!.session_patch!.caffeine_event?.minutes_ago).toBe(1440);
+    expect(normalized!.session_patch!.target_bedtime).toBe('23:15');
 
     const lowNormalized = normalizeSessionChatResponse(
       {
@@ -148,7 +177,7 @@ describe('Security, bounds clamping, and API handler', () => {
       },
       'fallback',
     );
-    expect(lowNormalized!.session_patch.sprint_minutes).toBe(MIN_SPRINT_MINUTES);
+    expect(lowNormalized!.session_patch!.sprint_minutes).toBe(MIN_SPRINT_MINUTES);
   });
 
   it('neutralizes prompt-injection delimiter tags in untrusted input', () => {
@@ -318,10 +347,10 @@ describe('Validation & clamping edge cases', () => {
     );
 
     expect(normalized).not.toBeNull();
-    expect(normalized!.session_patch.sprint_minutes).toBe(MIN_SPRINT_MINUTES);
-    expect(normalized!.session_patch.caffeine_event?.mg).toBe(0);
-    expect(normalized!.session_patch.caffeine_event?.minutes_ago).toBe(MAX_MINUTES_AGO);
-    expect(normalized!.session_patch.target_bedtime).toBeUndefined();
+    expect(normalized!.session_patch!.sprint_minutes).toBe(MIN_SPRINT_MINUTES);
+    expect(normalized!.session_patch!.caffeine_event?.mg).toBe(0);
+    expect(normalized!.session_patch!.caffeine_event?.minutes_ago).toBe(MAX_MINUTES_AGO);
+    expect(normalized!.session_patch!.target_bedtime).toBeUndefined();
 
     const negativeAgo = normalizeSessionChatResponse(
       {
@@ -342,10 +371,10 @@ describe('Validation & clamping edge cases', () => {
     );
 
     expect(negativeAgo).not.toBeNull();
-    expect(negativeAgo!.session_patch.sprint_minutes).toBe(MAX_SPRINT_MINUTES);
-    expect(negativeAgo!.session_patch.caffeine_event?.mg).toBe(MAX_CAFFEINE_MG);
-    expect(negativeAgo!.session_patch.caffeine_event?.minutes_ago).toBe(0);
-    expect(negativeAgo!.session_patch.target_bedtime).toBeUndefined();
+    expect(negativeAgo!.session_patch!.sprint_minutes).toBe(MAX_SPRINT_MINUTES);
+    expect(negativeAgo!.session_patch!.caffeine_event?.mg).toBe(MAX_CAFFEINE_MG);
+    expect(negativeAgo!.session_patch!.caffeine_event?.minutes_ago).toBe(0);
+    expect(negativeAgo!.session_patch!.target_bedtime).toBeUndefined();
   });
 });
 
@@ -382,14 +411,15 @@ describe('Dopamine detox, trigger insights, parking lot & privacy guards', () =>
     const reply = buildDeterministicSessionReply(
       'I feel distracted and keep doomscrolling, also remind me to buy USB-C cables for tomorrow.',
     );
-    expect(reply.session_patch.suggested_swap).toBeDefined();
-    expect(reply.session_patch.suggested_swap!.duration_minutes).toBeGreaterThanOrEqual(
+    expect(reply.session_patch).toBeDefined();
+    expect(reply.session_patch!.suggested_swap).toBeDefined();
+    expect(reply.session_patch!.suggested_swap!.duration_minutes).toBeGreaterThanOrEqual(
       MIN_SWAP_MINUTES,
     );
-    expect(reply.session_patch.suggested_swap!.duration_minutes).toBeLessThanOrEqual(
+    expect(reply.session_patch!.suggested_swap!.duration_minutes).toBeLessThanOrEqual(
       MAX_SWAP_MINUTES,
     );
-    expect(reply.session_patch.parking_lot_item).toContain('buy USB-C cables');
+    expect(reply.session_patch!.parking_lot_item).toContain('buy USB-C cables');
 
     const summary = buildSprintSummaryText({
       nickname: 'Mina',
@@ -526,7 +556,7 @@ describe('Adversarial security & loophole regression suite', () => {
         targetBedtime: '23:00',
       });
       expect(res429.source).toBe('fallback');
-      expect(res429.session_patch.sprint_minutes).toBe(20);
+      expect(res429.session_patch!.sprint_minutes).toBe(20);
 
       globalThis.fetch = (async () => {
         throw new Error('Network offline');
@@ -539,7 +569,7 @@ describe('Adversarial security & loophole regression suite', () => {
         targetBedtime: '23:30',
       });
       expect(resErr.source).toBe('fallback');
-      expect(resErr.session_patch.energy_level).toBe('high');
+      expect(resErr.session_patch!.energy_level).toBe('high');
     } finally {
       globalThis.fetch = origFetch;
     }

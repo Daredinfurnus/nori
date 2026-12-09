@@ -407,8 +407,17 @@ export function SessionBuilderChat({
               <p className="whitespace-pre-wrap break-words">{msg.text}</p>
 
               {msg.role === 'nori' && msg.source && (
-                <span className="inline-block mt-1 text-[10px] font-medium text-[#666E68]">
-                  {msg.source === 'fallback' ? 'Nori Local Engine' : `Nori AI (${msg.source})`}
+                <span
+                  className="inline-block mt-1 text-[10px] font-medium text-[#666E68]"
+                  title={
+                    msg.source === 'fallback'
+                      ? 'Using built-in local chatbot. Configure a server-side AI key in .env to enable live LLM responses.'
+                      : undefined
+                  }
+                >
+                  {msg.source === 'fallback'
+                    ? 'Nori Local Chatbot'
+                    : `Nori AI (${msg.source})`}
                 </span>
               )}
 
