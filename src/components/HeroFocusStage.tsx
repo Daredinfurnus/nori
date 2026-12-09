@@ -456,48 +456,37 @@ export function HeroFocusStage({
           </button>
 
           {!zenMode && (
-            <button
-              type="button"
-              onClick={onOpenSwapDrawer}
-              title="Dopamine Swap & Drift Check-In"
-              className={`nori-hover-wiggle inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full backdrop-blur-md border text-xs font-semibold nori-btn-spring cursor-pointer ${
-                isDark
-                  ? 'bg-black/35 border-white/15 text-[#FAF8F5] hover:bg-white/15'
-                  : 'bg-white/80 border-[#E08E79]/35 text-[#8E3F2B] hover:bg-[#E08E79]/10'
-              }`}
-            >
-              <Shuffle className="w-3.5 h-3.5 text-[#E08E79]" />
-              Swap
-            </button>
-          )}
+            <>
+              <button
+                type="button"
+                onClick={onOpenSwapDrawer}
+                title="Dopamine Swap & Drift Check-In"
+                className={`nori-hover-wiggle inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full backdrop-blur-md border text-xs font-semibold nori-btn-spring cursor-pointer ${
+                  isDark
+                    ? 'bg-black/35 border-white/15 text-[#FAF8F5] hover:bg-white/15'
+                    : 'bg-white/80 border-[#E08E79]/35 text-[#8E3F2B] hover:bg-[#E08E79]/10'
+                }`}
+              >
+                <Shuffle className="w-3.5 h-3.5 text-[#E08E79]" />
+                Swap
+              </button>
 
-          <button
-            type="button"
-            onClick={onToggleZenMode}
-            aria-pressed={zenMode}
-            title={zenMode ? 'Exit Deep Zen Fullscreen' : 'Enter Deep Zen Fullscreen'}
-            className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full backdrop-blur-md border text-xs font-semibold nori-btn-spring cursor-pointer ${
-              zenMode
-                ? isDark
-                  ? 'bg-white/20 border-white/35 text-white'
-                  : 'bg-[#7C9A82]/20 border-[#7C9A82] text-[#3B5640]'
-                : isDark
-                  ? 'bg-black/35 border-white/15 text-[#FAF8F5] hover:bg-white/15'
-                  : 'bg-white/80 border-[#7C9A82]/25 text-[#2A2E2B] hover:border-[#7C9A82]'
-            }`}
-          >
-            {zenMode ? (
-              <>
-                <Minimize2 className="w-3.5 h-3.5" />
-                <span>Exit Zen</span>
-              </>
-            ) : (
-              <>
+              <button
+                type="button"
+                onClick={onToggleZenMode}
+                aria-pressed={zenMode}
+                title="Enter Deep Zen Fullscreen"
+                className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full backdrop-blur-md border text-xs font-semibold nori-btn-spring cursor-pointer ${
+                  isDark
+                    ? 'bg-black/35 border-white/15 text-[#FAF8F5] hover:bg-white/15'
+                    : 'bg-white/80 border-[#7C9A82]/25 text-[#2A2E2B] hover:border-[#7C9A82]'
+                }`}
+              >
                 <Maximize2 className="w-3.5 h-3.5" />
                 <span>Deep Zen</span>
-              </>
-            )}
-          </button>
+              </button>
+            </>
+          )}
         </div>
 
         {/* Serene Goal + Next Tiny Step Pill */}
